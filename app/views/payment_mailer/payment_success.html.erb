@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+      border-radius: 10px 10px 0 0;
+    }
+    .content {
+      background: #f8f9fa;
+      padding: 30px;
+      border-radius: 0 0 10px 10px;
+    }
+    .transaction-box {
+      background: white;
+      border-left: 4px solid #28a745;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .transaction-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .transaction-row:last-child {
+      border-bottom: none;
+      font-weight: bold;
+      font-size: 1.2em;
+      color: #28a745;
+    }
+    .label {
+      color: #666;
+    }
+    .value {
+      font-weight: 600;
+      color: #333;
+    }
+    .credits-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 1.2em;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    .button {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-decoration: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-weight: 600;
+      margin: 20px 0;
+      text-align: center;
+    }
+    .footer {
+      text-align: center;
+      color: #999;
+      padding: 20px;
+      font-size: 0.9em;
+    }
+    .emoji {
+      font-size: 3em;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="emoji">✨</div>
+    <h1 style="margin: 0;">ชำระเงินสำเร็จ!</h1>
+    <p style="margin: 10px 0 0 0; opacity: 0.9;">Payment Successful</p>
+  </div>
+
+  <div class="content">
+    <p>สวัสดีคุณ <strong><%= @member.name %></strong>,</p>
+
+    <p>การชำระเงินของคุณเสร็จสมบูรณ์แล้ว เครดิตได้ถูกเพิ่มเข้าบัญชีของคุณเรียบร้อย</p>
+
+    <div class="transaction-box">
+      <h3 style="margin-top: 0; color: #667eea;">รายละเอียดการทำรายการ</h3>
+
+      <div class="transaction-row">
+        <span class="label">เลขที่อ้างอิง</span>
+        <span class="value"><%= @transaction.reference_number %></span>
+      </div>
+
+      <div class="transaction-row">
+        <span class="label">จำนวนเงิน</span>
+        <span class="value">฿<%= '%.2f' % @transaction.amount %></span>
+      </div>
+
+      <div class="transaction-row">
+        <span class="label">วันที่ชำระ</span>
+        <span class="value"><%= @transaction.paid_at.strftime('%d/%m/%Y %H:%M') if @transaction.paid_at %></span>
+      </div>
+
+      <div class="transaction-row">
+        <span class="label">เครดิตที่ได้รับ</span>
+        <span class="value">+<%= @credits_added %> เครดิต</span>
+      </div>
+
+      <div class="transaction-row">
+        <span class="label">เครดิตคงเหลือ</span>
+        <span class="value"><%= @new_total %> เครดิต</span>
+      </div>
+    </div>
+
+    <div style="text-align: center;">
+      <div class="credits-badge">
+        💎 <%= @new_total %> เครดิต
+      </div>
+      <p>พร้อมใช้งานแล้ว!</p>
+
+      <a href="<%= fortune_readings_url %>" class="button">ดูดวงเลย</a>
+    </div>
+
+    <p style="margin-top: 30px; font-size: 0.95em; color: #666;">
+      💡 <strong>คำแนะนำ:</strong><br>
+      • ดูดวงรายวัน ใช้ 1 เครดิต<br>
+      • ดูดวงรายสัปดาห์ ใช้ 2 เครดิต<br>
+      • ดูดวงรายเดือน ใช้ 3 เครดิต
+    </p>
+  </div>
+
+  <div class="footer">
+    <p>ขอบคุณที่ใช้บริการ Ounrak Fate</p>
+    <p style="font-size: 0.85em;">
+      หากมีข้อสงสัย ติดต่อเราได้ที่ support@ounrakfate.com
+    </p>
+  </div>
+</body>
+</html>

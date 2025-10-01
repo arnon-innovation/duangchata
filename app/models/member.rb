@@ -4,6 +4,7 @@ class Member < ApplicationRecord
 
   # Associations
   has_many :fortune_readings, dependent: :destroy
+  has_many :transactions, dependent: :destroy
 
   # OmniAuth LINE fields (provider/uid) added via migration
   validates :name, presence: true, length: { maximum: 100 }
@@ -37,6 +38,20 @@ class Member < ApplicationRecord
 
   def completed_profile?
     birth_date.present? && birth_time.present? && birth_place.present? && phone_number.present?
+  end
+
+  def has_credits?(amount = 1)
+    credits >= amount
+  end
+
+  def deduct_credits!(amount)
+    return false unless has_credits?(amount)
+    decrement!(:credits, amount)
+    true
+  end
+
+  def credit_balance_low?
+    credits <= 5
   end
 
   private

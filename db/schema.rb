@@ -10,7 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_01_084953) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_01_114717) do
+  create_table "coupons", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "discount_type", null: false
+    t.decimal "discount_value", precision: 10, scale: 2, null: false
+    t.integer "usage_limit"
+    t.integer "used_count", default: 0, null: false
+    t.datetime "starts_at"
+    t.datetime "expires_at"
+    t.boolean "active", default: true, null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_coupons_on_active"
+    t.index ["code"], name: "index_coupons_on_code", unique: true
+  end
+
   create_table "fortune_readings", force: :cascade do |t|
     t.integer "member_id", null: false
     t.date "reading_date", null: false
@@ -37,9 +53,43 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_01_084953) do
     t.string "phone_number"
     t.decimal "latitude", precision: 10, scale: 8
     t.decimal "longitude", precision: 11, scale: 8
+    t.integer "credits", default: 0, null: false
+    t.index ["credits"], name: "index_members_on_credits"
     t.index ["email"], name: "index_members_on_email", unique: true
     t.index ["provider", "uid"], name: "index_members_on_provider_and_uid", unique: true
   end
 
+  create_table "packages", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "credits", null: false
+    t.decimal "price", precision: 10, scale: 2, null: false
+    t.text "description"
+    t.boolean "active", default: true
+    t.integer "position", default: 0
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_packages_on_active"
+    t.index ["position"], name: "index_packages_on_position"
+  end
+
+  create_table "transactions", force: :cascade do |t|
+    t.integer "member_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "status", default: "pending", null: false
+    t.string "payment_method", default: "promptpay"
+    t.text "promptpay_qr_data"
+    t.string "reference_number", null: false
+    t.integer "credits", default: 0
+    t.datetime "paid_at"
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["member_id", "status"], name: "index_transactions_on_member_id_and_status"
+    t.index ["member_id"], name: "index_transactions_on_member_id"
+    t.index ["reference_number"], name: "index_transactions_on_reference_number", unique: true
+    t.index ["status"], name: "index_transactions_on_status"
+  end
+
   add_foreign_key "fortune_readings", "members"
+  add_foreign_key "transactions", "members"
 end

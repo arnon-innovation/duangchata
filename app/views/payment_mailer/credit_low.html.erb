@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .header {
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+      color: white;
+      padding: 30px;
+      text-align: center;
+      border-radius: 10px 10px 0 0;
+    }
+    .content {
+      background: #f8f9fa;
+      padding: 30px;
+      border-radius: 0 0 10px 10px;
+    }
+    .warning-box {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 5px;
+    }
+    .credits-display {
+      text-align: center;
+      font-size: 3em;
+      font-weight: bold;
+      color: #dc3545;
+      margin: 20px 0;
+    }
+    .package-card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border: 2px solid transparent;
+      transition: all 0.3s;
+    }
+    .package-card:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+    }
+    .package-name {
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+    .package-price {
+      font-size: 1.5em;
+      color: #28a745;
+      font-weight: bold;
+    }
+    .package-credits {
+      color: #666;
+      margin: 5px 0;
+    }
+    .button {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-decoration: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-weight: 600;
+      margin: 10px 0;
+      text-align: center;
+    }
+    .footer {
+      text-align: center;
+      color: #999;
+      padding: 20px;
+      font-size: 0.9em;
+    }
+    .emoji {
+      font-size: 3em;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="emoji">⚠️</div>
+    <h1 style="margin: 0;">เครดิตใกล้หมด!</h1>
+    <p style="margin: 10px 0 0 0; opacity: 0.9;">Credit Low Warning</p>
+  </div>
+
+  <div class="content">
+    <p>สวัสดีคุณ <strong><%= @member.name %></strong>,</p>
+
+    <div class="credits-display">
+      <%= @credits %> เครดิต
+    </div>
+
+    <div class="warning-box">
+      <p style="margin: 0;"><strong>🔔 แจ้งเตือน:</strong></p>
+      <p style="margin: 10px 0 0 0;">
+        เครดิตของคุณเหลือน้อย อย่าลืมเติมเครดิตเพื่อใช้บริการดูดวงต่อไปนะคะ
+      </p>
+    </div>
+
+    <h3 style="color: #667eea; text-align: center; margin: 30px 0 20px 0;">
+      💰 แพ็คเกจแนะนำ
+    </h3>
+
+    <% @packages.each do |package| %>
+      <div class="package-card">
+        <div class="package-name">
+          <%= package.name %>
+          <% if package.discount_percentage > 0 %>
+            <span style="background: #28a745; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.7em;">
+              -<%= package.discount_percentage.to_i %>%
+            </span>
+          <% end %>
+        </div>
+        <div class="package-price">
+          ฿<%= '%.0f' % package.price %>
+        </div>
+        <div class="package-credits">
+          <%= package.credits %> เครดิต
+          <span style="color: #999;">(฿<%= '%.2f' % package.price_per_credit %>/เครดิต)</span>
+        </div>
+      </div>
+    <% end %>
+
+    <div style="text-align: center; margin-top: 30px;">
+      <a href="<%= payments_url %>" class="button">เติมเครดิตเลย</a>
+    </div>
+
+    <p style="margin-top: 30px; font-size: 0.95em; color: #666;">
+      💡 <strong>ราคาต่อเครดิต:</strong><br>
+      ยิ่งซื้อมาก ยิ่งถูก! แพ็คเกจใหญ่ได้ส่วนลดมากถึง 40%
+    </p>
+  </div>
+
+  <div class="footer">
+    <p>Ounrak Fate - ดูดวงออนไลน์ที่คุณไว้วางใจ</p>
+    <p style="font-size: 0.85em;">
+      หากมีข้อสงสัย ติดต่อเราได้ที่ support@ounrakfate.com
+    </p>
+  </div>
+</body>
+</html>

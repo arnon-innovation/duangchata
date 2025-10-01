@@ -1,6 +1,17 @@
 <div style="max-width: 600px; margin: 0 auto; padding: 24px;">
   <h1>โปรไฟล์ของคุณ</h1>
 
+  <!-- Credits Display -->
+  <div style="background: linear-gradient(135deg, #7B68EE 0%, #9370DB 100%); padding: 20px; border-radius: 12px; margin-top: 20px; color: white; text-align: center;">
+    <div style="font-size: 14px; margin-bottom: 8px;">💰 เครดิตคงเหลือ</div>
+    <div style="font-size: 36px; font-weight: bold;"><%= @member.credits %></div>
+    <div style="font-size: 12px; margin-top: 8px; opacity: 0.9;">เครดิต</div>
+    <div style="margin-top: 16px;">
+      <%= link_to "เติมเครดิต →", new_payment_path,
+          style: "display: inline-block; background: white; color: #7B68EE; padding: 8px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;" %>
+    </div>
+  </div>
+
   <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-top: 20px;">
     <div style="margin-bottom: 16px;">
       <strong>ชื่อ:</strong>

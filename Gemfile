@@ -28,6 +28,12 @@ gem "omniauth_openid_connect", "~> 0.6"
 # LINE Messaging API for chatbot
 gem "line-bot-api", "~> 1.28"
 
+# QR Code generation for PromptPay
+gem "rqrcode", "~> 2.0"
+
+# Kaminari for pagination
+gem "kaminari", "~> 1.2"
+
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 

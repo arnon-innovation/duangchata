@@ -22,11 +22,23 @@
 
 ### 🔮 Fortune Telling
 
-- ✅ Daily Fortune (ดูดวงรายวัน)
-- ✅ Weekly Fortune (ดูดวงรายสัปดาห์)
-- ✅ Monthly Fortune (ดูดวงรายเดือน)
+- ✅ Daily Fortune (ดูดวงรายวัน) - 1 เครดิต
+- ✅ Weekly Fortune (ดูดวงรายสัปดาห์) - 2 เครดิต
+- ✅ Monthly Fortune (ดูดวงรายเดือน) - 3 เครดิต
 - ✅ Fortune History
 - ✅ Life Path Number Calculation (Numerology)
+- ✅ Credits System
+
+### 💳 Payment System
+
+- ✅ PromptPay QR Code Payment
+- ✅ Package System (5 แพ็คเกจ)
+- ✅ Transaction Management
+- ✅ Auto-verification (Mock)
+- ✅ Credits Top-up
+- ✅ Payment History
+- ✅ Real-time Status Check
+- ✅ 15-minute Expiration
 
 ### 💬 LINE Bot Integration
 

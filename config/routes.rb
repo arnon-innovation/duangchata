@@ -30,6 +30,17 @@ Rails.application.routes.draw do
     end
   end
 
+  # Payments
+  resources :payments, only: [ :index, :new, :create, :show ] do
+    member do
+      get :check_status
+      patch :cancel
+    end
+    collection do
+      get :history
+    end
+  end
+
   # Defines the root path route ("/")
   root "sessions#new"
 

@@ -1,0 +1,220 @@
+<% content_for :title, "ชำระเงินผ่าน PromptPay - Ounrak Fate" %>
+
+<div class="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 py-8">
+  <div class="max-w-4xl mx-auto px-4">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold text-gray-800 mb-2">💳 ชำระเงินผ่าน PromptPay</h1>
+      <p class="text-gray-600">สแกน QR Code ด้วยแอปธนาคารของคุณ</p>
+    </div>
+
+    <!-- Payment Status -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+      <div class="text-center">
+        <!-- Timer -->
+        <div id="timer" class="mb-6">
+          <div class="text-lg font-semibold text-gray-700 mb-2">⏰ เวลาที่เหลือ</div>
+          <div id="countdown" class="text-3xl font-bold text-red-500" data-time="<%= @time_remaining %>">
+            <span id="minutes"></span>:<span id="seconds"></span>
+          </div>
+          <div class="text-sm text-gray-500 mt-1">นาที:วินาที</div>
+        </div>
+
+        <!-- QR Code -->
+        <div class="bg-gray-50 rounded-2xl p-8 mb-6">
+          <div class="text-center">
+            <div class="mb-4">
+              <img src="data:image/png;base64,<%= @qr_code_base64 %>" 
+                   alt="PromptPay QR Code" 
+                   class="mx-auto max-w-xs w-full h-auto border-4 border-white shadow-lg rounded-xl">
+            </div>
+            <p class="text-sm text-gray-600 mb-2">สแกน QR Code นี้ด้วยแอปธนาคาร</p>
+            <p class="text-xs text-gray-500">หรือแอป PromptPay ที่รองรับ</p>
+          </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="bg-blue-50 rounded-xl p-6 mb-6">
+          <h3 class="font-semibold text-blue-800 mb-4">📋 รายละเอียดการชำระเงิน</h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-600">จำนวนเงิน:</span>
+              <span class="font-semibold text-blue-800"><%= @transaction.formatted_amount %></span>
+            </div>
+            
+            <div class="flex justify-between">
+              <span class="text-gray-600">เครดิตที่จะได้รับ:</span>
+              <span class="font-semibold text-green-600"><%= @transaction.credits %> เครดิต</span>
+            </div>
+            
+            <div class="flex justify-between">
+              <span class="text-gray-600">หมายเลขอ้างอิง:</span>
+              <span class="font-mono text-xs bg-white px-2 py-1 rounded"><%= @transaction.reference_number %></span>
+            </div>
+            
+            <div class="flex justify-between">
+              <span class="text-gray-600">สถานะ:</span>
+              <span id="payment-status" class="font-semibold text-yellow-600">🟡 รอการชำระเงิน</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Check Button -->
+        <div class="space-y-4">
+          <button id="check-status-btn" 
+                  class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+            🔄 ตรวจสอบสถานะการชำระเงิน
+          </button>
+          
+          <div class="flex gap-4">
+            <%= link_to "ยกเลิกรายการ", cancel_payment_path(@transaction), 
+                method: :patch,
+                confirm: "คุณแน่ใจหรือไม่ที่จะยกเลิกการชำระเงิน?",
+                class: "flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-3 px-6 rounded-lg text-center transition-colors" %>
+            
+            <%= link_to "กลับหน้าเติมเครดิต", payments_path, 
+                class: "flex-1 bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-6 rounded-lg text-center transition-colors" %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="bg-yellow-50 rounded-2xl p-6 mb-8">
+      <h3 class="text-lg font-semibold text-yellow-800 mb-4">📱 วิธีการชำระเงิน</h3>
+      
+      <div class="grid md:grid-cols-2 gap-6 text-sm text-yellow-800">
+        <div>
+          <h4 class="font-semibold mb-2">📱 สำหรับมือถือ:</h4>
+          <ol class="space-y-1 list-decimal list-inside">
+            <li>เปิดแอปธนาคารหรือแอป PromptPay</li>
+            <li>เลือก "สแกน QR" หรือ "PromptPay"</li>
+            <li>สแกน QR Code ด้านบน</li>
+            <li>ตรวจสอบจำนวนเงินและกด "โอน"</li>
+            <li>รอการยืนยันจากระบบ</li>
+          </ol>
+        </div>
+        
+        <div>
+          <h4 class="font-semibold mb-2">💻 สำหรับคอมพิวเตอร์:</h4>
+          <ol class="space-y-1 list-decimal list-inside">
+            <li>เปิดแอปธนาคารในมือถือ</li>
+            <li>เลือก "สแกน QR Code"</li>
+            <li>หันกล้องไปที่ QR Code บนหน้าจอ</li>
+            <li>ทำการโอนเงินตามจำนวนที่แสดง</li>
+            <li>รอการยืนยันอัตโนมัติ</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- Support Contact -->
+    <div class="bg-white rounded-2xl shadow-lg p-6 text-center">
+      <h3 class="text-lg font-semibold text-gray-800 mb-2">💬 ต้องการความช่วยเหลือ?</h3>
+      <p class="text-gray-600 text-sm mb-4">
+        หากมีปัญหาในการชำระเงิน กรุณาติดต่อทีมสนับสนุน
+      </p>
+      
+      <div class="flex justify-center space-x-4 text-sm">
+        <a href="mailto:support@ounrakfate.com" 
+           class="text-blue-600 hover:text-blue-800 font-medium">
+          📧 support@ounrakfate.com
+        </a>
+        <span class="text-gray-300">|</span>
+        <span class="text-gray-600">
+          📞 หมายเลขอ้างอิง: <span class="font-mono"><%= @transaction.reference_number %></span>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auto Status Check Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  let timeRemaining = parseInt(document.getElementById('countdown').dataset.time);
+  const minutesEl = document.getElementById('minutes');
+  const secondsEl = document.getElementById('seconds');
+  const statusEl = document.getElementById('payment-status');
+  const checkBtn = document.getElementById('check-status-btn');
+  
+  // Update countdown timer
+  function updateTimer() {
+    if (timeRemaining <= 0) {
+      document.getElementById('timer').innerHTML = '<div class="text-red-600 font-bold">⏰ หมดเวลาแล้ว</div>';
+      statusEl.innerHTML = '🔴 หมดอายุ';
+      statusEl.className = 'font-semibold text-red-600';
+      checkBtn.disabled = true;
+      checkBtn.className = 'w-full bg-gray-400 text-gray-600 font-semibold py-3 px-6 rounded-lg cursor-not-allowed';
+      return;
+    }
+    
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    
+    minutesEl.textContent = minutes.toString().padStart(2, '0');
+    secondsEl.textContent = seconds.toString().padStart(2, '0');
+    
+    timeRemaining--;
+  }
+  
+  // Start timer
+  updateTimer();
+  const timerInterval = setInterval(updateTimer, 1000);
+  
+  // Auto check status every 10 seconds
+  const statusInterval = setInterval(checkPaymentStatus, 10000);
+  
+  // Manual status check
+  checkBtn.addEventListener('click', checkPaymentStatus);
+  
+  function checkPaymentStatus() {
+    if (timeRemaining <= 0) {
+      clearInterval(statusInterval);
+      return;
+    }
+    
+    fetch(`<%= check_status_payment_path(@transaction) %>`, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.status === 'confirmed') {
+        clearInterval(timerInterval);
+        clearInterval(statusInterval);
+        
+        statusEl.innerHTML = '🟢 ชำระเงินสำเร็จ';
+        statusEl.className = 'font-semibold text-green-600';
+        
+        // Show success message and redirect
+        setTimeout(() => {
+          alert('🎉 ชำระเงินสำเร็จ! เครดิตได้เข้าสู่บัญชีของคุณแล้ว');
+          window.location.href = data.redirect_url || '<%= root_path %>';
+        }, 1000);
+        
+      } else if (data.status === 'expired') {
+        clearInterval(timerInterval);
+        clearInterval(statusInterval);
+        
+        statusEl.innerHTML = '🔴 หมดอายุ';
+        statusEl.className = 'font-semibold text-red-600';
+        checkBtn.disabled = true;
+        
+      } else {
+        // Still pending - update remaining time if available
+        if (data.time_remaining !== undefined) {
+          timeRemaining = data.time_remaining;
+        }
+      }
+    })
+    .catch(error => {
+      console.error('Error checking payment status:', error);
+    });
+  }
+});
+</script>
