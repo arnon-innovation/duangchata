@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  member: one
+  reading_date: 2025-10-01
+  reading_type: MyString
+  result: MyText
+
+two:
+  member: two
+  reading_date: 2025-10-01
+  reading_type: MyString
+  result: MyText

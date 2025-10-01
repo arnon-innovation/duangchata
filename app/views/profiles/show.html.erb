@@ -1,0 +1,81 @@
+<div style="max-width: 600px; margin: 0 auto; padding: 24px;">
+  <h1>โปรไฟล์ของคุณ</h1>
+
+  <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-top: 20px;">
+    <div style="margin-bottom: 16px;">
+      <strong>ชื่อ:</strong>
+      <%= @member.name %>
+    </div>
+
+    <% if @member.email.present? %>
+      <div style="margin-bottom: 16px;">
+        <strong>อีเมล:</strong>
+        <%= @member.email %>
+      </div>
+    <% end %>
+
+    <div style="margin-bottom: 16px;">
+      <strong>วันเกิด:</strong>
+      <%= @member.birth_date ? l(@member.birth_date, format: :long) : "ยังไม่ระบุ" %>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <strong>เวลาเกิด:</strong>
+      <%= @member.birth_time ? @member.birth_time.strftime("%H:%M") : "ยังไม่ระบุ" %>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <strong>สถานที่เกิด:</strong>
+      <%= @member.birth_place.presence || "ยังไม่ระบุ" %>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <strong>เบอร์โทร:</strong>
+      <%= @member.phone_number.presence || "ยังไม่ระบุ" %>
+    </div>
+
+    <% unless @member.completed_profile? %>
+      <div style="background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 6px; margin-top: 20px;">
+        <strong>⚠️ กรุณากรอกข้อมูลให้ครบถ้วน</strong><br>
+        <small>ระบบต้องการข้อมูล วันเกิด เวลาเกิด สถานที่เกิด และเบอร์โทร เพื่อดูดวงได้อย่างแม่นยำ</small>
+      </div>
+    <% end %>
+
+    <% if @member.completed_profile? %>
+      <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 8px; margin-top: 24px; color: white;">
+        <h3 style="margin-top: 0; color: white;">🔮 ดูดวง</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 16px;">
+          <%= link_to daily_fortune_readings_path,
+                style: "display: block; padding: 12px; background: rgba(255,255,255,0.2); text-align: center; border-radius: 6px; color: white; text-decoration: none; backdrop-filter: blur(10px);" do %>
+            <div style="font-size: 24px;">📅</div>
+            <div style="font-size: 14px; margin-top: 4px;">รายวัน</div>
+          <% end %>
+
+          <%= link_to weekly_fortune_readings_path,
+                style: "display: block; padding: 12px; background: rgba(255,255,255,0.2); text-align: center; border-radius: 6px; color: white; text-decoration: none; backdrop-filter: blur(10px);" do %>
+            <div style="font-size: 24px;">📆</div>
+            <div style="font-size: 14px; margin-top: 4px;">รายสัปดาห์</div>
+          <% end %>
+
+          <%= link_to monthly_fortune_readings_path,
+                style: "display: block; padding: 12px; background: rgba(255,255,255,0.2); text-align: center; border-radius: 6px; color: white; text-decoration: none; backdrop-filter: blur(10px);" do %>
+            <div style="font-size: 24px;">📋</div>
+            <div style="font-size: 14px; margin-top: 4px;">รายเดือน</div>
+          <% end %>
+        </div>
+
+        <%= link_to fortune_readings_path,
+              style: "display: block; margin-top: 16px; padding: 10px; background: rgba(255,255,255,0.3); text-align: center; border-radius: 6px; color: white; text-decoration: none; backdrop-filter: blur(10px);" do %>
+          📜 ดูประวัติการดูดวง
+        <% end %>
+      </div>
+    <% end %>
+
+    <div style="margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <%= link_to "แก้ไขโปรไฟล์", edit_profile_path,
+            style: "display: inline-block; padding: 10px 20px; background: #06C755; color: white; text-decoration: none; border-radius: 6px;" %>
+      <%= button_to "ออกจากระบบ", logout_path, method: :delete,
+            style: "display: inline-block; padding: 10px 20px; background: #dc3545; color: white; border: 0; border-radius: 6px; cursor: pointer;" %>
+    </div>
+  </div>
+</div>

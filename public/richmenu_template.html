@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINE Rich Menu - Ounrak Fate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 2500px;
+      height: 1686px;
+      display: grid;
+      grid-template-columns: 833px 834px 833px;
+      grid-template-rows: 843px 843px;
+      font-family: 'Noto Sans Thai', 'Noto Color Emoji', sans-serif;
+      background: #f0f0f0;
+    }
+
+    .btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.1);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn:hover::before {
+      opacity: 1;
+    }
+
+    .emoji {
+      font-size: 140px;
+      margin-bottom: 30px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    }
+
+    .text {
+      font-size: 52px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      letter-spacing: 2px;
+    }
+
+    .subtitle {
+      font-size: 28px;
+      font-weight: 400;
+      margin-top: 10px;
+      opacity: 0.9;
+    }
+
+    /* Gradient backgrounds */
+    .btn1 {
+      background: linear-gradient(135deg, #7B68EE 0%, #6A5ACD 50%, #5B4BCF 100%);
+    }
+
+    .btn2 {
+      background: linear-gradient(135deg, #4169E1 0%, #4682B4 50%, #1E90FF 100%);
+    }
+
+    .btn3 {
+      background: linear-gradient(135deg, #9370DB 0%, #8A2BE2 50%, #9932CC 100%);
+    }
+
+    .btn4 {
+      background: linear-gradient(135deg, #FFB6C1 0%, #FF69B4 50%, #FF1493 100%);
+    }
+
+    .btn5 {
+      background: linear-gradient(135deg, #87CEEB 0%, #4682B4 50%, #5F9EA0 100%);
+    }
+
+    .btn6 {
+      background: linear-gradient(135deg, #98FB98 0%, #32CD32 50%, #00FA9A 100%);
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: white;
+      }
+      .btn {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Row 1 -->
+  <div class="btn btn1">
+    <div class="emoji">🔮</div>
+    <div class="text">ดูดวงวันนี้</div>
+    <div class="subtitle">Daily Fortune</div>
+  </div>
+
+  <div class="btn btn2">
+    <div class="emoji">📆</div>
+    <div class="text">ดูดวงสัปดาห์</div>
+    <div class="subtitle">Weekly Fortune</div>
+  </div>
+
+  <div class="btn btn3">
+    <div class="emoji">📋</div>
+    <div class="text">ดูดวงเดือน</div>
+    <div class="subtitle">Monthly Fortune</div>
+  </div>
+
+  <!-- Row 2 -->
+  <div class="btn btn4">
+    <div class="emoji">📜</div>
+    <div class="text">ประวัติ</div>
+    <div class="subtitle">History</div>
+  </div>
+
+  <div class="btn btn5">
+    <div class="emoji">👤</div>
+    <div class="text">โปรไฟล์</div>
+    <div class="subtitle">Profile</div>
+  </div>
+
+  <div class="btn btn6">
+    <div class="emoji">🌐</div>
+    <div class="text">เว็บไซต์</div>
+    <div class="subtitle">Website</div>
+  </div>
+
+  <script>
+    // Script to help with screenshot
+    console.log('Rich Menu Template loaded!');
+    console.log('Size: 2500px x 1686px');
+    console.log('Grid: 3 columns x 2 rows');
+    console.log('\nTo take screenshot:');
+    console.log('1. Press F12 to open DevTools');
+    console.log('2. Use "Capture full size screenshot" or extension');
+    console.log('3. Save as public/line_richmenu.png');
+    console.log('\nOr use this command to scale view:');
+    console.log('document.body.style.transform = "scale(0.4)"');
+    console.log('document.body.style.transformOrigin = "top left"');
+  </script>
+</body>
+</html>

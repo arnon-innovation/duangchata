@@ -1,0 +1,14 @@
+<div style="padding: 24px;">
+  <% if member_signed_in? %>
+    <h2>Welcome, <%= current_member.name %>!</h2>
+    <p><%= link_to "My profile", member_path(current_member) %> · <%= button_to "Log out", logout_path, method: :delete %></p>
+  <% else %>
+    <h2>Welcome</h2>
+    <p>
+      <%= link_to "Sign in", login_path %>
+      or
+      <%= link_to "Sign up", new_member_path %>
+    </p>
+    <div id="vue-root"></div>
+  <% end %>
+</div>

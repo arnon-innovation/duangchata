@@ -1,0 +1,39 @@
+<div style="max-width: 800px; margin: 0 auto; padding: 24px;">
+  <h1>📜 ประวัติการดูดวง</h1>
+
+  <% if @fortune_readings.any? %>
+    <div style="margin-top: 20px;">
+      <% @fortune_readings.each do |reading| %>
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+            <div>
+              <h3 style="margin: 0 0 8px 0; color: #667eea;">
+                <%= FortuneReading.reading_type_name(reading.reading_type) %>
+              </h3>
+              <p style="margin: 0; color: #666;">
+                <%= reading.reading_date.strftime('%d/%m/%Y') %>
+              </p>
+            </div>
+            <span style="background: #e3f2fd; color: #1976d2; padding: 4px 12px; border-radius: 12px; font-size: 14px;">
+              <%= reading.created_at.strftime('%d/%m/%Y %H:%M') %>
+            </span>
+          </div>
+
+          <%= link_to "ดูรายละเอียด →", fortune_reading_path(reading),
+                style: "display: inline-block; padding: 8px 16px; background: #667eea; color: white; text-decoration: none; border-radius: 6px; font-size: 14px;" %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="background: #f8f9fa; padding: 40px; border-radius: 8px; text-align: center; margin-top: 20px;">
+      <p style="font-size: 48px; margin: 0;">🔮</p>
+      <h3 style="color: #666;">ยังไม่มีประวัติการดูดวง</h3>
+      <p style="color: #999;">เริ่มดูดวงของคุณได้เลย!</p>
+    </div>
+  <% end %>
+
+  <div style="margin-top: 24px;">
+    <%= link_to "กลับโปรไฟล์", profile_path,
+          style: "display: inline-block; padding: 10px 20px; background: #6c757d; color: white; text-decoration: none; border-radius: 6px;" %>
+  </div>
+</div>
