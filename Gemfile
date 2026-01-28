@@ -29,7 +29,7 @@ gem "omniauth_openid_connect", "~> 0.6"
 gem "line-bot-api", "~> 1.28"
 
 # QR Code generation for PromptPay
-gem "rqrcode", "~> 2.0"
+gem "rqrcode", "~> 3.2"
 
 # Kaminari for pagination
 gem "kaminari", "~> 1.2"
