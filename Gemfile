@@ -26,7 +26,7 @@ gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "omniauth_openid_connect", "~> 0.6"
 
 # LINE Messaging API for chatbot
-gem "line-bot-api", "~> 2.10"
+gem "line-bot-api", "~> 2.11"
 
 # QR Code generation for PromptPay
 gem "rqrcode", "~> 2.0"
