@@ -2,45 +2,35 @@ class LineWebhookController < ApplicationController
   protect_from_forgery except: [ :callback ]
 
   def callback
-    body = request.body.read
-    signature = request.env["HTTP_X_LINE_SIGNATURE"]
-
-    unless client.validate_signature(body, signature)
-      head :bad_request
-      return
-    end
-
-    events = client.parse_events_from(body)
+    events = LineMessaging.parse_events(
+      body: request.body.read,
+      signature: request.headers["X-Line-Signature"]
+    )
 
     events.each do |event|
       case event
-      when Line::Bot::Event::Message
-        case event.type
-        when Line::Bot::Event::MessageType::Text
-          handle_text_message(event)
-        end
-      when Line::Bot::Event::Follow
+      when Line::Bot::V2::Webhook::MessageEvent
+        handle_text_message(event) if event.message.is_a?(Line::Bot::V2::Webhook::TextMessageContent)
+      when Line::Bot::V2::Webhook::FollowEvent
         handle_follow(event)
-      when Line::Bot::Event::Unfollow
+      when Line::Bot::V2::Webhook::UnfollowEvent
         handle_unfollow(event)
       end
     end
 
     head :ok
+  rescue Line::Bot::V2::WebhookParser::InvalidSignatureError
+    head :bad_request
+  rescue LineMessaging::NotConfigured => e
+    Rails.logger.error("LINE webhook rejected: #{e.message}")
+    head :service_unavailable
   end
 
   private
 
-  def client
-    @client ||= Line::Bot::Client.new do |config|
-      config.channel_secret = ENV["LINE_MESSAGING_CHANNEL_SECRET"] || Rails.application.credentials.dig(:line, :messaging_channel_secret)
-      config.channel_token = ENV["LINE_MESSAGING_CHANNEL_TOKEN"] || Rails.application.credentials.dig(:line, :messaging_channel_token)
-    end
-  end
-
   def handle_text_message(event)
-    user_id = event["source"]["userId"]
-    text = event.message["text"].strip
+    user_id = event.source&.user_id
+    text = event.message.text.strip
 
     # หา member จาก LINE UID
     member = Member.find_by(provider: "line", uid: user_id)
@@ -60,11 +50,11 @@ class LineWebhookController < ApplicationController
     # ประมวลผลคำสั่ง
     case text.downcase
     when /ดูดวง.*วัน|fortune.*day|daily/i
-      handle_daily_fortune(event, member)
+      handle_fortune(event, member, "daily")
     when /ดูดวง.*สัปดาห์|fortune.*week|weekly/i
-      handle_weekly_fortune(event, member)
+      handle_fortune(event, member, "weekly")
     when /ดูดวง.*เดือน|fortune.*month|monthly/i
-      handle_monthly_fortune(event, member)
+      handle_fortune(event, member, "monthly")
     when /ประวัติ|history/i
       handle_history(event, member)
     when /โปรไฟล์|profile/i
@@ -81,7 +71,7 @@ class LineWebhookController < ApplicationController
   end
 
   def handle_follow(event)
-    user_id = event["source"]["userId"]
+    user_id = event.source&.user_id
 
     # เช็คว่า member มีอยู่แล้วหรือยัง
     member = Member.find_by(provider: "line", uid: user_id)
@@ -97,76 +87,20 @@ class LineWebhookController < ApplicationController
 
   def handle_unfollow(event)
     # อาจจะ log หรือทำอะไรเมื่อ user unfollow
-    Rails.logger.info("User unfollowed: #{event['source']['userId']}")
+    Rails.logger.info("User unfollowed: #{event.source&.user_id}")
   end
 
-  def handle_daily_fortune(event, member)
-    unless member.has_credits?(1)
-      reply_message(event, insufficient_credits_message(1, member.credits))
-      return
+  def handle_fortune(event, member, type)
+    reading, = FortuneCalculator.new(member).open(type)
+    return reply_message(event, insufficient_credits_message(FortuneCalculator::COSTS[type], member.credits)) if reading.nil?
+
+    result = JSON.parse(reading.result)
+    message = case type
+    when "daily" then daily_fortune_message(result, member)
+    when "weekly" then weekly_fortune_message(result, member)
+    when "monthly" then monthly_fortune_message(result, member)
     end
-
-    if member.deduct_credits!(1)
-      calculator = FortuneCalculator.new(member)
-      fortune = calculator.daily_fortune(Date.current)
-
-      if fortune
-        result = JSON.parse(fortune.result)
-        message = daily_fortune_message(result, member)
-        reply_message(event, message)
-      else
-        member.increment!(:credits, 1) # Refund credit
-        reply_message(event, error_message)
-      end
-    else
-      reply_message(event, insufficient_credits_message(1, member.credits))
-    end
-  end
-
-  def handle_weekly_fortune(event, member)
-    unless member.has_credits?(2)
-      reply_message(event, insufficient_credits_message(2, member.credits))
-      return
-    end
-
-    if member.deduct_credits!(2)
-      calculator = FortuneCalculator.new(member)
-      fortune = calculator.weekly_fortune(Date.current)
-
-      if fortune
-        result = JSON.parse(fortune.result)
-        message = weekly_fortune_message(result, member)
-        reply_message(event, message)
-      else
-        member.increment!(:credits, 2) # Refund credits
-        reply_message(event, error_message)
-      end
-    else
-      reply_message(event, insufficient_credits_message(2, member.credits))
-    end
-  end
-
-  def handle_monthly_fortune(event, member)
-    unless member.has_credits?(3)
-      reply_message(event, insufficient_credits_message(3, member.credits))
-      return
-    end
-
-    if member.deduct_credits!(3)
-      calculator = FortuneCalculator.new(member)
-      fortune = calculator.monthly_fortune(Date.current)
-
-      if fortune
-        result = JSON.parse(fortune.result)
-        message = monthly_fortune_message(result, member)
-        reply_message(event, message)
-      else
-        member.increment!(:credits, 3) # Refund credits
-        reply_message(event, error_message)
-      end
-    else
-      reply_message(event, insufficient_credits_message(3, member.credits))
-    end
+    reply_message(event, message)
   end
 
   def handle_history(event, member)
@@ -191,8 +125,7 @@ class LineWebhookController < ApplicationController
   end
 
   def reply_message(event, messages)
-    messages = [ messages ] unless messages.is_a?(Array)
-    client.reply_message(event["replyToken"], messages)
+    LineMessaging.reply(event.reply_token, messages)
   end
 
   def reply_message_with_quick_reply(event, message, quick_replies)
@@ -201,7 +134,7 @@ class LineWebhookController < ApplicationController
         items: quick_replies
       }
     )
-    client.reply_message(event["replyToken"], message_with_quick_reply)
+    LineMessaging.reply(event.reply_token, message_with_quick_reply)
   end
 
   # Quick Reply Templates
@@ -285,13 +218,6 @@ class LineWebhookController < ApplicationController
     {
       type: "text",
       text: "👋 ยินดีต้อนรับกลับมา คุณ#{member.name}!\n\nพร้อมดูดวงแล้วหรือยังคะ?\nพิมพ์ 'ดูดวงวันนี้' เพื่อเริ่มเลย ✨"
-    }
-  end
-
-  def error_message
-    {
-      type: "text",
-      text: "❌ เกิดข้อผิดพลาด\nกรุณาลองใหม่อีกครั้งค่ะ"
     }
   end
 
@@ -761,7 +687,7 @@ class LineWebhookController < ApplicationController
 
   def profile_message(member)
     credit_status = member.credits > 0 ? "💰 เครดิต: #{member.credits}" : "⚠️ เครดิตหมด"
-    
+
     {
       type: "text",
       text: "👤 โปรไฟล์ของคุณ\n\n📝 ชื่อ: #{member.name}\n🎂 วันเกิด: #{member.birth_date&.strftime('%d/%m/%Y') || 'ยังไม่ระบุ'}\n⏰ เวลาเกิด: #{member.birth_time&.strftime('%H:%M') || 'ยังไม่ระบุ'}\n📍 สถานที่เกิด: #{member.birth_place || 'ยังไม่ระบุ'}\n📞 เบอร์โทร: #{member.phone_number || 'ยังไม่ระบุ'}\n#{credit_status}\n\n🔗 แก้ไขโปรไฟล์: #{ENV['APP_URL'] || 'http://localhost:3000'}/profile/edit"
@@ -777,16 +703,16 @@ class LineWebhookController < ApplicationController
 
   def payment_info_message(member)
     packages = Package.active.by_position.limit(3)
-    
+
     text = "💳 ข้อมูลการเติมเครดิต\n\n"
     text += "💰 เครดิตปัจจุบัน: #{member.credits}\n\n"
     text += "📦 แพ็กเกจแนะนำ:\n"
-    
+
     packages.each do |package|
       bonus = package.bonus_percentage > 0 ? " (+#{package.bonus_percentage}%)" : ""
       text += "• #{package.name}: #{package.formatted_price} → #{package.credits} เครดิต#{bonus}\n"
     end
-    
+
     text += "\n🔗 เติมเครดิต: #{ENV['APP_URL'] || 'http://localhost:3000'}/payments\n"
     text += "\n💡 ราคาต่อครั้ง:\n"
     text += "• ดูดวงรายวัน: 1 เครดิต\n"
