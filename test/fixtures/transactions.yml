@@ -1,21 +1,39 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+pending:
+  member: web
+  package: basic
+  amount: 100
+  credits: 100
+  status: pending
+  reference_number: PAY-PENDING
+  created_at: <%= 1.minute.ago.to_fs(:db) %>
+  expires_at: <%= 14.minutes.from_now.to_fs(:db) %>
 
-one:
-  member: one
-  amount: 9.99
-  status: MyString
-  payment_method: MyString
-  promptpay_qr_data: MyText
-  reference_number: MyString
-  paid_at: 2025-10-01 17:18:26
-  expires_at: 2025-10-01 17:18:26
+# Time ran out, but the row still says "pending", as in real data.
+stale:
+  member: web
+  amount: 100
+  credits: 100
+  status: pending
+  reference_number: PAY-STALE
+  created_at: <%= 1.hour.ago.to_fs(:db) %>
+  expires_at: <%= 45.minutes.ago.to_fs(:db) %>
 
-two:
-  member: two
-  amount: 9.99
-  status: MyString
-  payment_method: MyString
-  promptpay_qr_data: MyText
-  reference_number: MyString
-  paid_at: 2025-10-01 17:18:26
-  expires_at: 2025-10-01 17:18:26
+confirmed:
+  member: web
+  amount: 500
+  credits: 600
+  status: confirmed
+  reference_number: PAY-CONFIRMED
+  paid_at: <%= 1.day.ago.to_fs(:db) %>
+  created_at: <%= 1.day.ago.to_fs(:db) %>
+  expires_at: <%= 1.day.ago.to_fs(:db) %>
+
+line_pending:
+  member: line
+  package: popular
+  amount: 500
+  credits: 600
+  status: pending
+  reference_number: PAY-LINE
+  created_at: <%= 1.minute.ago.to_fs(:db) %>
+  expires_at: <%= 14.minutes.from_now.to_fs(:db) %>

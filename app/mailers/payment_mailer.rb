@@ -1,5 +1,5 @@
 class PaymentMailer < ApplicationMailer
-  default from: 'noreply@ounrakfate.com'
+  default from: "noreply@ounrakfate.com"
 
   # ส่งอีเมลเมื่อชำระเงินสำเร็จ
   def payment_success(transaction)

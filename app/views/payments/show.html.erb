@@ -9,13 +9,16 @@
     </div>
 
     <!-- Payment Status -->
-    <div class="bg-white rounded-2xl shadow-lg p-8 mb-8">
+    <div class="bg-white rounded-2xl shadow-lg p-8 mb-8"
+         data-controller="payment-status"
+         data-payment-status-remaining-value="<%= @time_remaining %>"
+         data-payment-status-url-value="<%= check_status_payment_path(@transaction) %>">
       <div class="text-center">
         <!-- Timer -->
-        <div id="timer" class="mb-6">
+        <div class="mb-6">
           <div class="text-lg font-semibold text-gray-700 mb-2">⏰ เวลาที่เหลือ</div>
-          <div id="countdown" class="text-3xl font-bold text-red-500" data-time="<%= @time_remaining %>">
-            <span id="minutes"></span>:<span id="seconds"></span>
+          <div class="text-3xl font-bold text-red-500">
+            <span data-payment-status-target="minutes"><%= format("%02d", @time_remaining / 60) %></span>:<span data-payment-status-target="seconds"><%= format("%02d", @time_remaining % 60) %></span>
           </div>
           <div class="text-sm text-gray-500 mt-1">นาที:วินาที</div>
         </div>
@@ -55,22 +58,24 @@
             
             <div class="flex justify-between">
               <span class="text-gray-600">สถานะ:</span>
-              <span id="payment-status" class="font-semibold text-yellow-600">🟡 รอการชำระเงิน</span>
+              <span data-payment-status-target="status" class="font-semibold text-yellow-600">🟡 รอการชำระเงิน</span>
             </div>
           </div>
         </div>
 
         <!-- Status Check Button -->
         <div class="space-y-4">
-          <button id="check-status-btn" 
+          <button type="button"
+                  data-payment-status-target="checkButton"
+                  data-action="payment-status#check"
                   class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
             🔄 ตรวจสอบสถานะการชำระเงิน
           </button>
           
           <div class="flex gap-4">
-            <%= link_to "ยกเลิกรายการ", cancel_payment_path(@transaction), 
+            <%= button_to "ยกเลิกรายการ", cancel_payment_path(@transaction),
                 method: :patch,
-                confirm: "คุณแน่ใจหรือไม่ที่จะยกเลิกการชำระเงิน?",
+                form: { data: { turbo_confirm: "คุณแน่ใจหรือไม่ที่จะยกเลิกการชำระเงิน?" } },
                 class: "flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 font-semibold py-3 px-6 rounded-lg text-center transition-colors" %>
             
             <%= link_to "กลับหน้าเติมเครดิต", payments_path, 
@@ -129,92 +134,3 @@
     </div>
   </div>
 </div>
-
-<!-- Auto Status Check Script -->
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  let timeRemaining = parseInt(document.getElementById('countdown').dataset.time);
-  const minutesEl = document.getElementById('minutes');
-  const secondsEl = document.getElementById('seconds');
-  const statusEl = document.getElementById('payment-status');
-  const checkBtn = document.getElementById('check-status-btn');
-  
-  // Update countdown timer
-  function updateTimer() {
-    if (timeRemaining <= 0) {
-      document.getElementById('timer').innerHTML = '<div class="text-red-600 font-bold">⏰ หมดเวลาแล้ว</div>';
-      statusEl.innerHTML = '🔴 หมดอายุ';
-      statusEl.className = 'font-semibold text-red-600';
-      checkBtn.disabled = true;
-      checkBtn.className = 'w-full bg-gray-400 text-gray-600 font-semibold py-3 px-6 rounded-lg cursor-not-allowed';
-      return;
-    }
-    
-    const minutes = Math.floor(timeRemaining / 60);
-    const seconds = timeRemaining % 60;
-    
-    minutesEl.textContent = minutes.toString().padStart(2, '0');
-    secondsEl.textContent = seconds.toString().padStart(2, '0');
-    
-    timeRemaining--;
-  }
-  
-  // Start timer
-  updateTimer();
-  const timerInterval = setInterval(updateTimer, 1000);
-  
-  // Auto check status every 10 seconds
-  const statusInterval = setInterval(checkPaymentStatus, 10000);
-  
-  // Manual status check
-  checkBtn.addEventListener('click', checkPaymentStatus);
-  
-  function checkPaymentStatus() {
-    if (timeRemaining <= 0) {
-      clearInterval(statusInterval);
-      return;
-    }
-    
-    fetch(`<%= check_status_payment_path(@transaction) %>`, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest'
-      }
-    })
-    .then(response => response.json())
-    .then(data => {
-      if (data.status === 'confirmed') {
-        clearInterval(timerInterval);
-        clearInterval(statusInterval);
-        
-        statusEl.innerHTML = '🟢 ชำระเงินสำเร็จ';
-        statusEl.className = 'font-semibold text-green-600';
-        
-        // Show success message and redirect
-        setTimeout(() => {
-          alert('🎉 ชำระเงินสำเร็จ! เครดิตได้เข้าสู่บัญชีของคุณแล้ว');
-          window.location.href = data.redirect_url || '<%= root_path %>';
-        }, 1000);
-        
-      } else if (data.status === 'expired') {
-        clearInterval(timerInterval);
-        clearInterval(statusInterval);
-        
-        statusEl.innerHTML = '🔴 หมดอายุ';
-        statusEl.className = 'font-semibold text-red-600';
-        checkBtn.disabled = true;
-        
-      } else {
-        // Still pending - update remaining time if available
-        if (data.time_remaining !== undefined) {
-          timeRemaining = data.time_remaining;
-        }
-      }
-    })
-    .catch(error => {
-      console.error('Error checking payment status:', error);
-    });
-  }
-});
-</script>

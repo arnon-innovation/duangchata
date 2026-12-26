@@ -1,335 +1,127 @@
-# 🔮 Ounrak Fate - ระบบดูดวงผ่าน LINE
+# Ounrak Fate
 
-ระบบดูดวงออนไลน์ที่ผสานเทคโนโลยี LINE Login และ LINE Bot เข้าด้วยกัน ให้ผู้ใช้สามารถ Login ผ่าน LINE, กรอกข้อมูลโหราศาสตร์ และดูดวงรายวัน/สัปดาห์/เดือนผ่าน Web และ LINE Chat
+เว็บและ LINE Bot สำหรับดูดวงจากวันเกิด จ่ายด้วยเครดิตที่เติมผ่าน PromptPay สร้างด้วย Ruby on Rails
 
-## ✨ Features
+สูตรดูดวงและ QR PromptPay แยกเป็น gem [`ounrak_fate-core`](gems/ounrak_fate-core/README.md) ที่ระบบ Ruby อื่นนำไปใช้ได้
 
-### 🔐 Authentication
+> **สถานะ: ยังไม่พร้อมรับเงินจริง** แอปสร้าง QR ได้ แต่ยังไม่ได้เชื่อมต่อธนาคาร จึงยืนยันยอดเงินเองไม่ได้ ดู[ข้อจำกัด](#ข้อจำกัดตอนนี้)
 
-- ✅ LINE Login (OpenID Connect)
-- ✅ Email/Password Login (optional)
-- ✅ Session Management
+## ทำอะไรได้
 
-### 👤 Profile Management
+- **ดูดวง** รายวัน รายสัปดาห์ และรายเดือน ผ่านเว็บหรือแชต LINE
+- **สมาชิก** สมัครด้วยอีเมล หรือเข้าสู่ระบบด้วย LINE
+- **เติมเครดิต** เลือกแพ็กเกจ หรือกำหนดยอดเอง 50–10,000 บาท แล้วสแกน QR PromptPay ภายใน 15 นาที
+- **ดูย้อนหลัง** ประวัติดูดวงและประวัติเติมเงิน
 
-- ✅ บันทึกข้อมูลโหราศาสตร์
-  - วันเกิด (Birth Date)
-  - เวลาเกิด (Birth Time)
-  - สถานที่เกิด (Birth Place) พร้อม GPS
-  - เบอร์โทรศัพท์
-- ✅ Profile Completion Check
-- ✅ Data Validation (Thai phone format, date validation)
+### เครดิต
 
-### 🔮 Fortune Telling
+| ดวง | เครดิต | เปิดซ้ำได้ฟรี |
+|---|---|---|
+| รายวัน | 1 | ถึงเที่ยงคืน |
+| รายสัปดาห์ | 2 | ถึงวันอาทิตย์ |
+| รายเดือน | 3 | ถึงสิ้นเดือน |
 
-- ✅ Daily Fortune (ดูดวงรายวัน) - 1 เครดิต
-- ✅ Weekly Fortune (ดูดวงรายสัปดาห์) - 2 เครดิต
-- ✅ Monthly Fortune (ดูดวงรายเดือน) - 3 เครดิต
-- ✅ Fortune History
-- ✅ Life Path Number Calculation (Numerology)
-- ✅ Credits System
+วันและเวลาทั้งหมดเป็นเวลาไทย
 
-### 💳 Payment System
+## เริ่มใช้งานในเครื่อง
 
-- ✅ PromptPay QR Code Payment
-- ✅ Package System (5 แพ็คเกจ)
-- ✅ Transaction Management
-- ✅ Auto-verification (Mock)
-- ✅ Credits Top-up
-- ✅ Payment History
-- ✅ Real-time Status Check
-- ✅ 15-minute Expiration
-
-### 💬 LINE Bot Integration
-
-- ✅ Webhook Handler
-- ✅ Signature Validation
-- ✅ Text Commands (Thai/English)
-- ✅ Flex Messages (Beautiful card-based UI)
-- ✅ Quick Reply Buttons
-- ✅ Rich Menu Support
-- ✅ Event Handling (Message, Follow, Unfollow)
-
-### 🎨 UI/UX
-
-- ✅ Responsive Design
-- ✅ Thai Language Interface
-- ✅ Gradient Colors
-- ✅ Beautiful Fortune Display Cards
-- ✅ Vue.js Components (via Importmap)
-
-## 🛠 Tech Stack
-
-### Backend
-
-- **Ruby**: 3.3+
-- **Rails**: 8.0.2.1
-- **Database**: SQLite3 (Development), PostgreSQL recommended (Production)
-- **Authentication**: OmniAuth (LINE OpenID Connect)
-- **LINE SDK**: line-bot-api 1.30.0
-
-### Frontend
-
-- **Asset Pipeline**: Propshaft
-- **JavaScript**: Importmap-rails
-- **Framework**: Hotwire (Turbo + Stimulus)
-- **UI Library**: Vue.js 3 (via CDN)
-- **CSS**: Tailwind-like utilities (manual)
-
-### Deployment
-
-- **Server**: Puma
-- **Container**: Docker support
-- **Deployment**: Kamal ready
-
-## 📋 Prerequisites
-
-- Ruby 3.3 or higher
-- Rails 8.0+
-- LINE Developers Account
-- 2 LINE Channels:
-  1. LINE Login Channel (OpenID Connect)
-  2. LINE Messaging API Channel
-
-## 🚀 Quick Start
-
-### 1. Clone Repository
+ต้องมี Ruby 3.4.13 และ SQLite
 
 ```bash
-git clone <repository-url>
-cd ounrak-fate
-```
-
-### 2. Install Dependencies
-
-```bash
+git clone https://github.com/arnon-innovation/fate.git
+cd fate
 bundle install
-```
-
-### 3. Setup Database
-
-```bash
-rails db:create
-rails db:migrate
-rails db:seed
-```
-
-### 4. Configure Environment Variables
-
-Create `.env` file or set environment variables:
-
-```bash
-# LINE Login (OpenID Connect)
-LINE_CHANNEL_ID=your_login_channel_id
-LINE_CHANNEL_SECRET=your_login_channel_secret
-LINE_REDIRECT_URI=http://localhost:3000/auth/line/callback
-
-# LINE Messaging API (Bot)
-LINE_MESSAGING_CHANNEL_SECRET=your_messaging_channel_secret
-LINE_MESSAGING_CHANNEL_TOKEN=your_messaging_channel_token
-
-# Application
-APP_URL=http://localhost:3000
-SECRET_KEY_BASE=your_secret_key_base
-```
-
-### 5. Start Server
-
-```bash
+bin/rails db:prepare
 bin/rails server
 ```
 
-Visit `http://localhost:3000`
+เปิด http://localhost:3000 แล้วสมัครสมาชิกด้วยอีเมลได้เลย ไม่ต้องตั้งค่า LINE
 
-## 📚 Documentation
+ในเครื่อง การชำระเงินเป็นการจำลอง หลังสร้างรายการ 2 นาที ระบบจะสุ่มยืนยันยอดให้เอง **อย่าโอนเงินจริงไปที่ QR นี้**
 
-- **[LINE_BOT_SETUP.md](LINE_BOT_SETUP.md)** - LINE Bot Configuration Guide
-- **[RICH_MENU_GUIDE.md](RICH_MENU_GUIDE.md)** - Rich Menu Image Creation Guide
+## การตั้งค่า
 
-## 🎯 LINE Bot Commands
+ตั้งเป็น environment variable แอปไม่ได้อ่านไฟล์ `.env` เอง
 
-### Thai Commands
+| ตัวแปร | ใช้ทำอะไร | จำเป็นเมื่อ |
+|---|---|---|
+| `PROMPTPAY_ID` | บัญชีรับเงิน: เบอร์มือถือ 10 หลัก, เลขผู้เสียภาษี 13 หลัก หรือ e-Wallet 15 หลัก | ขึ้น production ถ้าไม่ตั้ง ระบบจะปิดการเติมเงิน |
+| `APP_URL` | ที่อยู่เว็บ ใช้ทำลิงก์ในข้อความ LINE | ใช้ LINE Bot |
+| `LINE_MESSAGING_CHANNEL_SECRET` | ตรวจว่า webhook มาจาก LINE จริง | ใช้ LINE Bot |
+| `LINE_MESSAGING_CHANNEL_TOKEN` | ส่งข้อความหาสมาชิก | ใช้ LINE Bot |
+| `LINE_CHANNEL_ID`, `LINE_CHANNEL_SECRET` | เข้าสู่ระบบด้วย LINE | ใช้ LINE Login |
+| `LINE_REDIRECT_URI` | ที่อยู่ที่ LINE ส่งกลับหลังเข้าสู่ระบบ เช่น `https://example.com/auth/line/callback` | ใช้ LINE Login บน production |
+| `SECRET_KEY_BASE` | เข้ารหัส session สร้างได้ด้วย `bin/rails secret` | ขึ้น production โดยไม่มี `RAILS_MASTER_KEY` |
 
-- `ดูดวงวันนี้` - Daily fortune
-- `ดูดวงสัปดาห์` - Weekly fortune
-- `ดูดวงเดือน` - Monthly fortune
-- `ประวัติ` - Fortune history
-- `โปรไฟล์` - User profile
-- `เมนู` / `help` - Show help menu
+ห้ามใส่ค่าจริงลงใน repo เพราะ repo นี้เป็นสาธารณะ
 
-### English Commands (Alternative)
+## LINE Bot
 
-- `daily` - Daily fortune
-- `weekly` - Weekly fortune
-- `monthly` - Monthly fortune
-- `history` - Fortune history
-- `profile` - User profile
+ตั้ง Webhook URL ใน LINE Developers Console เป็น `https://<โดเมนของคุณ>/line/webhook` ขั้นตอนทั้งหมดอยู่ใน [LINE_BOT_SETUP.md](LINE_BOT_SETUP.md)
 
-## 🔧 Development Tools
+| พิมพ์ | ได้อะไร |
+|---|---|
+| `ดูดวงวันนี้` หรือ `daily` | ดวงรายวัน |
+| `ดูดวงสัปดาห์` หรือ `weekly` | ดวงรายสัปดาห์ |
+| `ดูดวงเดือน` หรือ `monthly` | ดวงรายเดือน |
+| `ประวัติ` หรือ `history` | ดวงล่าสุด 5 รายการ |
+| `เครดิต` หรือ `credits` | เครดิตคงเหลือ |
+| `เติมเครดิต` หรือ `topup` | แพ็กเกจและลิงก์เติมเงิน |
+| `โปรไฟล์` หรือ `profile` | ข้อมูลของสมาชิก |
+| `เมนู` หรือ `help` | คำสั่งทั้งหมด |
 
-### Run Tests
+ตรวจการเชื่อมต่อกับ LINE:
+
+```bash
+bin/rails line:test_connection
+```
+
+## โครงสร้าง
+
+| ที่อยู่ | หน้าที่ |
+|---|---|
+| `gems/ounrak_fate-core` | สูตรดูดวงและข้อมูล QR PromptPay ไม่ต้องใช้ Rails |
+| `app/services/fortune_calculator.rb` | หักเครดิตและบันทึกดวง |
+| `app/services/promptpay_qr_generator.rb` | วาดรูป QR |
+| `app/services/payment_verification_service.rb` | ตรวจว่าเงินเข้าหรือยัง จุดที่ต้องต่อกับธนาคาร |
+| `app/services/line_messaging.rb` | จุดเดียวที่ติดต่อกับ LINE |
+| `app/controllers/line_webhook_controller.rb` | รับและตอบข้อความ LINE |
+
+ใช้ Rails 8.1, Hotwire และ SQLite
+
+## เทสต์
 
 ```bash
 bin/rails test
 ```
 
-### Console
-
 ```bash
-bin/rails console
+cd gems/ounrak_fate-core && bundle install && bundle exec rake test
 ```
 
-### Database Console
+เทสต์ไม่ติดต่อ LINE จริง ก่อนเปิด PR ให้รัน `bin/rubocop` และ `bin/brakeman` ด้วย เพราะ CI ตรวจทั้งสองอย่าง
 
-```bash
-bin/rails dbconsole
-```
+## ขึ้น production
 
-### LINE Bot Tasks
+มี `Dockerfile` และไฟล์ตั้งต้นของ Kamal ให้ แต่ [config/deploy.yml](config/deploy.yml) ยังเป็นค่าตัวอย่าง ต้องแก้เซิร์ฟเวอร์ โดเมน และ registry ก่อน รายการตรวจอยู่ใน [DEPLOYMENT.md](DEPLOYMENT.md)
 
-```bash
-# Test LINE Bot connection
-rails line:test_connection
+ข้อมูลอยู่ในไฟล์ SQLite ใต้ `storage/` ต้องเก็บไว้ใน volume ถาวรและสำรองข้อมูลเอง
 
-# Setup Rich Menu
-rails line:setup_rich_menu
+## ข้อจำกัดตอนนี้
 
-# List Rich Menus
-rails line:list_rich_menus
+- **ยังไม่ต่อธนาคาร:** บน production ต้องยืนยันยอดเองใน Rails console ก่อนรายการหมดอายุใน 15 นาที ด้วย `PaymentVerificationService.manual_confirm(transaction_id)`
+- **คำทำนายยังไม่เฉพาะตัว:** รายเดือนได้ข้อความเดียวกันทุกคน รายสัปดาห์ต่างกันแค่หัวข้อ
+- **ใช้แค่วันเกิด:** ระบบขอเวลาเกิด สถานที่เกิด และเบอร์โทร แต่สูตรยังไม่ได้ใช้
+- **ยังส่งอีเมลไม่ได้:** production ยังไม่ได้ตั้งค่า SMTP
+- **หน้าเติมเงินยังไม่มีสไตล์:** โค้ดใช้ class ของ Tailwind แต่ยังไม่ได้ติดตั้ง
+- **ใบเสร็จ PDF ยังใช้ไม่ได้**
 
-# Delete Rich Menu
-rails line:delete_rich_menu[RICH_MENU_ID]
+## เอกสารเพิ่มเติม
 
-# Delete all Rich Menus
-rails line:delete_all_rich_menus
-```
+- [ระบบชำระเงิน](PAYMENT_SYSTEM.md) และ[วิธีทดสอบ](TESTING_GUIDE.md)
+- [ตั้งค่า LINE Bot](LINE_BOT_SETUP.md) และ[ทำรูป Rich Menu](RICH_MENU_GUIDE.md)
+- [เหตุผลที่แยก gem](docs/adr/0001-core-gem.md)
 
-## 📁 Project Structure
+## สิทธิ์การใช้งาน
 
-```
-app/
-├── controllers/
-│   ├── application_controller.rb
-│   ├── sessions_controller.rb       # Authentication
-│   ├── members_controller.rb        # User registration
-│   ├── profiles_controller.rb       # Profile management
-│   ├── fortune_readings_controller.rb # Fortune telling
-│   └── line_webhook_controller.rb   # LINE Bot webhook
-├── models/
-│   ├── member.rb                    # User model
-│   └── fortune_reading.rb           # Fortune record
-├── services/
-│   └── fortune_calculator.rb        # Fortune calculation logic
-└── views/
-    ├── sessions/                    # Login pages
-    ├── members/                     # Registration pages
-    ├── profiles/                    # Profile pages
-    └── fortune_readings/            # Fortune display pages
-
-config/
-├── routes.rb                        # URL routing
-├── database.yml                     # Database config
-└── initializers/
-    └── omniauth.rb                  # LINE Login config
-
-db/
-├── migrate/
-│   ├── 20250919125044_create_members.rb
-│   ├── 20250919125748_add_line_fields_to_members.rb
-│   ├── 20251001084519_add_astrology_fields_to_members.rb
-│   └── 20251001084953_create_fortune_readings.rb
-└── schema.rb                        # Database schema
-
-lib/
-└── tasks/
-    ├── line.rake                    # LINE Bot Rake tasks
-    └── setup_line_rich_menu.rb      # Rich Menu setup script
-```
-
-## 🎨 Fortune Calculation Algorithm
-
-ระบบใช้ **Life Path Number** จากวันเกิด (Numerology):
-
-```ruby
-# Example: 1990-01-15
-# 1 + 9 + 9 + 0 + 0 + 1 + 1 + 5 = 26
-# 2 + 6 = 8
-# Life Path Number = 8
-```
-
-แต่ละเลขมีความหมาย:
-
-- **1**: ผู้นำ, มั่นใจ, อิสระ
-- **2**: ความสามัคคี, ความร่วมมือ
-- **3**: ความคิดสร้างสรรค์, การสื่อสาร
-- **4**: มั่นคง, ระเบียบ, วินัย
-- **5**: เสรีภาพ, การผจญภัย
-- **6**: ความรับผิดชอบ, ครอบครัว
-- **7**: ปัญญา, การค้นหา
-- **8**: ความสำเร็จ, อำนาจ
-- **9**: มนุษยธรรม, การให้
-
-## 🔐 Security
-
-- ✅ CSRF Protection
-- ✅ Password Hashing (bcrypt)
-- ✅ LINE Webhook Signature Validation
-- ✅ Secure Session Management
-- ✅ Environment Variables for Secrets
-
-## 🚢 Deployment
-
-### Using Kamal
-
-```bash
-kamal setup
-kamal deploy
-```
-
-### Environment Variables (Production)
-
-Make sure to set all required environment variables in your production server.
-
-## 🧪 Testing Locally with ngrok
-
-```bash
-# Install ngrok
-brew install ngrok
-
-# Run Rails server
-bin/rails server -p 3000
-
-# Open tunnel
-ngrok http 3000
-
-# Update LINE Webhook URL to https://your-ngrok-url.ngrok.io/line/webhook
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License.
-
-## 👥 Authors
-
-- Your Name - Initial work
-
-## 🙏 Acknowledgments
-
-- LINE Developers for API and SDK
-- Rails Community
-- Numerology and Astrology communities
-
-## 📞 Support
-
-For issues and questions:
-
-- Open an issue on GitHub
-- Check documentation in `LINE_BOT_SETUP.md` and `RICH_MENU_GUIDE.md`
+สงวนลิขสิทธิ์ (All rights reserved) โค้ดเปิดให้อ่านได้ แต่ห้ามนำไปใช้ ดัดแปลง หรือเผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษรจากเจ้าของ repository
