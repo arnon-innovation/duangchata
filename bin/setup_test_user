@@ -14,7 +14,7 @@ member = Member.find_or_create_by!(
   m.name = 'Test Payment User'
   m.email = 'payment@test.com'
   m.birth_date = Date.new(1990, 5, 15)
-  m.birth_time = Time.new(2000, 1, 1, 10, 30)
+  m.birth_time = '10:30'
   m.birth_place = 'กรุงเทพมหานคร'
   m.phone_number = '0898765432'
   m.credits = 10  # เริ่มต้นด้วย 10 เครดิต
@@ -55,7 +55,7 @@ puts "  # ดูรายการทั้งหมด"
 puts "  member.transactions.recent"
 puts ""
 puts "  # จ่ายเงินทันที (mock)"
-puts "  Transaction.find(#{transaction.id}).mark_as_paid!"
+puts "  Transaction.find(#{transaction.id}).confirm_payment!"
 puts ""
 puts "  # เพิ่มเครดิต"
 puts "  member.increment!(:credits, 5)"
@@ -64,4 +64,4 @@ puts ""
 puts "🎉 พร้อมทดสอบแล้ว!"
 puts ""
 puts "⚠️  หมายเหตุ: ในโหมด development"
-puts "   รายการจะ auto-paid หลัง 30 วินาที"
+puts "   รายการจะ auto-paid หลัง 2 นาที (สุ่มสำเร็จ 80% ต่อการตรวจ)"
