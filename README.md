@@ -315,7 +315,7 @@ ngrok http 3000
 
 ## 📝 License
 
-This project is licensed under the MIT License.
+สงวนลิขสิทธิ์ (All rights reserved) โค้ดเปิดให้อ่านได้ แต่ห้ามนำไปใช้ ดัดแปลง หรือเผยแพร่ต่อโดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษรจากเจ้าของ repository
 
 ## 👥 Authors
 
