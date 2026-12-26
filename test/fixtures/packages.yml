@@ -1,15 +1,19 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+basic:
+  name: แพ็กเกจพื้นฐาน
+  credits: 100
+  price: 100
+  position: 1
 
-one:
-  name: MyString
-  credits: 1
-  price: 9.99
-  description: MyText
-  active: false
+popular:
+  name: แพ็กเกจยอดนิยม
+  credits: 600
+  price: 500
+  description: คุ้มที่สุด
+  position: 2
 
-two:
-  name: MyString
-  credits: 1
-  price: 9.99
-  description: MyText
+retired:
+  name: แพ็กเกจเก่า
+  credits: 1000
+  price: 1
   active: false
+  position: 3

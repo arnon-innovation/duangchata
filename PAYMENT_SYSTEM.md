@@ -123,23 +123,22 @@
 
 ```ruby
 # Generate QR Code
-promptpay_id = "0812345678" # เบอร์โทรหรือ Tax ID
-generator = PromptpayQrGenerator.new(promptpay_id, amount)
-qr_data = generator.generate
+# บัญชีผู้รับเงินอ่านจาก ENV["PROMPTPAY_ID"]
+generator = PromptpayQrGenerator.new(transaction.amount, transaction.reference_number)
+qr_data = generator.generate_qr_data
 ```
 
 ### PromptPay ID Format
 
 - **เบอร์โทรศัพท์**: 10 หลัก (เช่น 0812345678)
 - **Tax ID**: 13 หลัก
+- **e-Wallet ID**: 15 หลัก
+
+ใน production ต้องตั้ง `PROMPTPAY_ID` ให้ถูกรูปแบบ ไม่เช่นนั้นระบบจะปิดการชำระเงิน
 
 ### QR Code Display
 
-ใช้ Google Charts API สำหรับแสดง QR Code:
-
-```
-https://chart.googleapis.com/chart?chs=400x400&cht=qr&chl={QR_DATA}
-```
+สร้างรูป PNG ในแอปด้วย gem `rqrcode` (`generate_qr_code_base64`)
 
 ## Payment Verification
 
@@ -147,7 +146,10 @@ https://chart.googleapis.com/chart?chs=400x400&cht=qr&chl={QR_DATA}
 
 ในโหมด development ระบบจะ mock การตรวจสอบ:
 
-- หลัง 30 วินาที → ถือว่าชำระเงินสำเร็จ
+- หลัง 2 นาที → สุ่มสำเร็จ 80% ต่อการตรวจแต่ละครั้ง
+
+ใน production การตรวจจะตอบว่ายังไม่ชำระเสมอ จนกว่าจะเชื่อมต่อธนาคารหรือ payment gateway จริง
+ระหว่างนี้ยืนยันเองได้ด้วย `PaymentVerificationService.manual_confirm(transaction_id)` ก่อนรายการหมดอายุ
 
 ### Production Integration
 
@@ -167,7 +169,7 @@ https://chart.googleapis.com/chart?chs=400x400&cht=qr&chl={QR_DATA}
 
 ### Auto-check System
 
-- ตรวจสอบทุก **5 วินาที** ผ่าน AJAX
+- ตรวจสอบทุก **10 วินาที** ผ่าน AJAX
 - หมดเวลา **15 นาที** → สถานะ expired
 - เมื่อจ่ายสำเร็จ → เติมเครดิตอัตโนมัติ
 
@@ -176,11 +178,13 @@ https://chart.googleapis.com/chart?chs=400x400&cht=qr&chl={QR_DATA}
 ### Payments
 
 ```
-GET  /payments           - รายการทำรายการทั้งหมด
+GET  /payments           - เลือกแพ็กเกจและดูรายการล่าสุด
+GET  /payments/history   - ประวัติการทำรายการทั้งหมด
 GET  /payments/new       - เลือกแพ็คเกจ
 POST /payments           - สร้างรายการชำระเงิน
 GET  /payments/:id       - หน้าแสดง QR Code
 GET  /payments/:id/check_status - ตรวจสอบสถานะ (JSON)
+PATCH /payments/:id/cancel - ยกเลิกรายการ
 ```
 
 ## Configuration
@@ -206,7 +210,7 @@ OMISE_SECRET_KEY=your_omise_secret_key
 
 ```ruby
 # GET /payments/new
-@packages = Package.active.ordered
+@packages = Package.active.by_position
 ```
 
 ### 2. Create transaction
@@ -215,6 +219,7 @@ OMISE_SECRET_KEY=your_omise_secret_key
 # POST /payments
 package = Package.find(params[:package_id])
 transaction = current_member.transactions.create!(
+  package: package,
   amount: package.price,
   credits: package.credits
 )
@@ -223,21 +228,21 @@ transaction = current_member.transactions.create!(
 ### 3. Generate QR Code
 
 ```ruby
-generator = PromptpayQrGenerator.new(ENV['PROMPTPAY_ID'], transaction.amount)
-transaction.update!(promptpay_qr_data: generator.generate)
+generator = PromptpayQrGenerator.new(transaction.amount, transaction.reference_number)
+transaction.update!(promptpay_qr_data: generator.generate_qr_data.to_json)
 ```
 
 ### 4. Check status
 
 ```ruby
 # GET /payments/:id/check_status.json
-result = PaymentVerificationService.check_transaction(transaction.id)
+PaymentVerificationService.new(transaction).check_payment_status  # => true เมื่อเพิ่งยืนยันสำเร็จ
 ```
 
 ### 5. Mark as paid
 
 ```ruby
-transaction.mark_as_paid!
+transaction.confirm_payment!
 # -> Automatically adds credits to member
 ```
 
@@ -246,16 +251,14 @@ transaction.mark_as_paid!
 ### Auto-refresh Status
 
 ```javascript
-// Check every 5 seconds
-setInterval(() => {
-  checkPaymentStatus();
-}, 5000);
+// app/javascript/controllers/payment_status_controller.js
+// ตรวจทุก 10 วินาที และหยุดเองเมื่อออกจากหน้า
 ```
 
 ### Countdown Timer
 
 - แสดงเวลาคงเหลือแบบ real-time
-- หมดเวลา → reload หน้าเพื่อแสดงข้อความ expired
+- หมดเวลา → แสดงสถานะ "หมดอายุ" และหยุดตรวจสอบ
 
 ### Responsive Design
 
@@ -314,7 +317,7 @@ PROMPTPAY_ID=0812345678  # 10 digits
 
 ```ruby
 # Check transaction callback
-transaction.mark_as_paid!
+transaction.confirm_payment!
 
 # Manually add credits
 member.increment!(:credits, amount)
@@ -340,7 +343,7 @@ rails db:seed
 1. Go to `/payments/new`
 2. Select a package
 3. View QR Code page
-4. Wait 30 seconds (development mode)
+4. Wait 2 minutes (development mode)
 5. Auto-refresh → Credits added
 
 ### Manual Testing
@@ -354,7 +357,7 @@ transaction = member.transactions.create!(
 )
 
 # Mark as paid
-transaction.mark_as_paid!
+transaction.confirm_payment!
 
 # Check credits
 member.reload.credits  # Should increase by 5

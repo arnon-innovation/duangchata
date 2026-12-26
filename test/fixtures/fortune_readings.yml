@@ -1,13 +1,5 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
-one:
-  member: one
+past:
+  member: web
   reading_date: 2025-10-01
-  reading_type: MyString
-  result: MyText
-
-two:
-  member: two
-  reading_date: 2025-10-01
-  reading_type: MyString
-  result: MyText
+  reading_type: daily
+  result: '{"date":"01/10/2025","life_path":8,"fortune_number":9,"luck_score":80,"lucky_color":"แดง","lucky_direction":"เหนือ","prediction":"ดี","advice":"พักผ่อน"}'

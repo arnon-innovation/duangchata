@@ -2,45 +2,35 @@ class LineWebhookController < ApplicationController
   protect_from_forgery except: [ :callback ]
 
   def callback
-    body = request.body.read
-    signature = request.env["HTTP_X_LINE_SIGNATURE"]
-
-    unless client.validate_signature(body, signature)
-      head :bad_request
-      return
-    end
-
-    events = client.parse_events_from(body)
+    events = LineMessaging.parse_events(
+      body: request.body.read,
+      signature: request.headers["X-Line-Signature"]
+    )
 
     events.each do |event|
       case event
-      when Line::Bot::Event::Message
-        case event.type
-        when Line::Bot::Event::MessageType::Text
-          handle_text_message(event)
-        end
-      when Line::Bot::Event::Follow
+      when Line::Bot::V2::Webhook::MessageEvent
+        handle_text_message(event) if event.message.is_a?(Line::Bot::V2::Webhook::TextMessageContent)
+      when Line::Bot::V2::Webhook::FollowEvent
         handle_follow(event)
-      when Line::Bot::Event::Unfollow
+      when Line::Bot::V2::Webhook::UnfollowEvent
         handle_unfollow(event)
       end
     end
 
     head :ok
+  rescue Line::Bot::V2::WebhookParser::InvalidSignatureError
+    head :bad_request
+  rescue LineMessaging::NotConfigured => e
+    Rails.logger.error("LINE webhook rejected: #{e.message}")
+    head :service_unavailable
   end
 
   private
 
-  def client
-    @client ||= Line::Bot::Client.new do |config|
-      config.channel_secret = ENV["LINE_MESSAGING_CHANNEL_SECRET"] || Rails.application.credentials.dig(:line, :messaging_channel_secret)
-      config.channel_token = ENV["LINE_MESSAGING_CHANNEL_TOKEN"] || Rails.application.credentials.dig(:line, :messaging_channel_token)
-    end
-  end
-
   def handle_text_message(event)
-    user_id = event["source"]["userId"]
-    text = event.message["text"].strip
+    user_id = event.source&.user_id
+    text = event.message.text.strip
 
     # หา member จาก LINE UID
     member = Member.find_by(provider: "line", uid: user_id)
@@ -81,7 +71,7 @@ class LineWebhookController < ApplicationController
   end
 
   def handle_follow(event)
-    user_id = event["source"]["userId"]
+    user_id = event.source&.user_id
 
     # เช็คว่า member มีอยู่แล้วหรือยัง
     member = Member.find_by(provider: "line", uid: user_id)
@@ -97,7 +87,7 @@ class LineWebhookController < ApplicationController
 
   def handle_unfollow(event)
     # อาจจะ log หรือทำอะไรเมื่อ user unfollow
-    Rails.logger.info("User unfollowed: #{event['source']['userId']}")
+    Rails.logger.info("User unfollowed: #{event.source&.user_id}")
   end
 
   def handle_daily_fortune(event, member)
@@ -191,8 +181,7 @@ class LineWebhookController < ApplicationController
   end
 
   def reply_message(event, messages)
-    messages = [ messages ] unless messages.is_a?(Array)
-    client.reply_message(event["replyToken"], messages)
+    LineMessaging.reply(event.reply_token, messages)
   end
 
   def reply_message_with_quick_reply(event, message, quick_replies)
@@ -201,7 +190,7 @@ class LineWebhookController < ApplicationController
         items: quick_replies
       }
     )
-    client.reply_message(event["replyToken"], message_with_quick_reply)
+    LineMessaging.reply(event.reply_token, message_with_quick_reply)
   end
 
   # Quick Reply Templates
@@ -761,7 +750,7 @@ class LineWebhookController < ApplicationController
 
   def profile_message(member)
     credit_status = member.credits > 0 ? "💰 เครดิต: #{member.credits}" : "⚠️ เครดิตหมด"
-    
+
     {
       type: "text",
       text: "👤 โปรไฟล์ของคุณ\n\n📝 ชื่อ: #{member.name}\n🎂 วันเกิด: #{member.birth_date&.strftime('%d/%m/%Y') || 'ยังไม่ระบุ'}\n⏰ เวลาเกิด: #{member.birth_time&.strftime('%H:%M') || 'ยังไม่ระบุ'}\n📍 สถานที่เกิด: #{member.birth_place || 'ยังไม่ระบุ'}\n📞 เบอร์โทร: #{member.phone_number || 'ยังไม่ระบุ'}\n#{credit_status}\n\n🔗 แก้ไขโปรไฟล์: #{ENV['APP_URL'] || 'http://localhost:3000'}/profile/edit"
@@ -777,16 +766,16 @@ class LineWebhookController < ApplicationController
 
   def payment_info_message(member)
     packages = Package.active.by_position.limit(3)
-    
+
     text = "💳 ข้อมูลการเติมเครดิต\n\n"
     text += "💰 เครดิตปัจจุบัน: #{member.credits}\n\n"
     text += "📦 แพ็กเกจแนะนำ:\n"
-    
+
     packages.each do |package|
       bonus = package.bonus_percentage > 0 ? " (+#{package.bonus_percentage}%)" : ""
       text += "• #{package.name}: #{package.formatted_price} → #{package.credits} เครดิต#{bonus}\n"
     end
-    
+
     text += "\n🔗 เติมเครดิต: #{ENV['APP_URL'] || 'http://localhost:3000'}/payments\n"
     text += "\n💡 ราคาต่อครั้ง:\n"
     text += "• ดูดวงรายวัน: 1 เครดิต\n"
