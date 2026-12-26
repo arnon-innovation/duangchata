@@ -145,6 +145,8 @@ Visit `http://localhost:3000`
 
 - **[LINE_BOT_SETUP.md](LINE_BOT_SETUP.md)** - LINE Bot Configuration Guide
 - **[RICH_MENU_GUIDE.md](RICH_MENU_GUIDE.md)** - Rich Menu Image Creation Guide
+- **[gems/ounrak_fate-core](gems/ounrak_fate-core/README.md)** - gem สูตรดูดวงและ PromptPay สำหรับระบบอื่น
+- **[ADR 0001](docs/adr/0001-core-gem.md)** - เหตุผลที่แยก gem
 
 ## 🎯 LINE Bot Commands
 
@@ -171,6 +173,9 @@ Visit `http://localhost:3000`
 
 ```bash
 bin/rails test
+
+# เทสต์ของ gem แกนกลาง (gems/ounrak_fate-core)
+(cd gems/ounrak_fate-core && bundle install && bundle exec rake test)
 ```
 
 ### Console
@@ -219,7 +224,7 @@ app/
 │   ├── member.rb                    # User model
 │   └── fortune_reading.rb           # Fortune record
 ├── services/
-│   └── fortune_calculator.rb        # Fortune calculation logic
+│   └── fortune_calculator.rb        # Saves readings from the core gem
 └── views/
     ├── sessions/                    # Login pages
     ├── members/                     # Registration pages
@@ -248,7 +253,7 @@ lib/
 
 ## 🎨 Fortune Calculation Algorithm
 
-ระบบใช้ **Life Path Number** จากวันเกิด (Numerology):
+ระบบใช้ **Life Path Number** จากวันเกิด (Numerology) โค้ดอยู่ใน [gems/ounrak_fate-core](gems/ounrak_fate-core/README.md):
 
 ```ruby
 # Example: 1990-01-15
