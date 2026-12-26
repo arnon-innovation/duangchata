@@ -3,16 +3,16 @@ class Transaction < ApplicationRecord
   belongs_to :package, optional: true
 
   # Enums
-  enum status: {
-    pending: 'pending',
-    confirmed: 'confirmed',
-    expired: 'expired',
-    cancelled: 'cancelled'
+  enum :status, {
+    pending: "pending",
+    confirmed: "confirmed",
+    expired: "expired",
+    cancelled: "cancelled"
   }
 
-  enum payment_method: {
-    promptpay: 'promptpay',
-    bank_transfer: 'bank_transfer'
+  enum :payment_method, {
+    promptpay: "promptpay",
+    bank_transfer: "bank_transfer"
   }
 
   # Validations
@@ -25,34 +25,47 @@ class Transaction < ApplicationRecord
   # Callbacks
   before_validation :generate_reference_number, on: :create
   before_validation :set_expiry_time, on: :create
-  after_update :add_credits_to_member, if: :saved_change_to_status_to_confirmed?
+  after_update :add_credits_to_member, if: :just_confirmed?
+  # Notify only once the credits are committed, so a mail or LINE failure can't roll back a payment.
+  after_update_commit :notify_member, if: :just_confirmed?
 
   # Scopes
   scope :recent, -> { order(created_at: :desc) }
+  scope :paid, -> { confirmed }
   scope :for_member, ->(member) { where(member: member) }
-  scope :expired_pending, -> { where(status: 'pending').where('expires_at < ?', Time.current) }
+  scope :expired_pending, -> { where(status: "pending").where("expires_at < ?", Time.current) }
 
   # Methods
   def formatted_amount
     "฿#{amount.to_i.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\\1,').reverse}"
   end
 
+  # Nothing writes the "expired" status when time runs out, so a stale pending row counts as expired too.
   def expired?
-    pending? && expires_at < Time.current
+    super || (pending? && expires_at.past?)
   end
 
+  # Locks the row: the payment page polls, and two overlapping checks must not add credits twice.
   def confirm_payment!
-    return false if expired? || !pending?
-    
-    update!(
-      status: 'confirmed',
-      paid_at: Time.current
-    )
+    with_lock do
+      next false if expired? || !pending?
+
+      update!(status: "confirmed", paid_at: Time.current)
+    end
   end
 
+  def cancel!
+    with_lock do
+      next false unless pending?
+
+      update!(status: "cancelled")
+    end
+  end
+
+  # Seconds left to pay.
   def time_remaining
     return 0 if !pending? || expired?
-    ((expires_at - Time.current) / 1.minute).to_i
+    (expires_at - Time.current).to_i
   end
 
   def qr_code_data
@@ -72,19 +85,17 @@ class Transaction < ApplicationRecord
     self.expires_at ||= 15.minutes.from_now
   end
 
-  def add_credits_to_member
-    member.increment!(:credits, credits)
-    
-    # Send confirmation email
-    PaymentMailer.payment_success(self).deliver_later
-    
-    # Send LINE notification if member has LINE uid
-    if member.provider == 'line' && member.uid.present?
-      LineNotificationService.new.send_payment_success(member, self)
-    end
+  def just_confirmed?
+    saved_change_to_status? && confirmed?
   end
 
-  def saved_change_to_status_to_confirmed?
-    saved_change_to_status? && status == 'confirmed'
+  def add_credits_to_member
+    member.increment!(:credits, credits)
+  end
+
+  def notify_member
+    # LINE members often have no email address.
+    PaymentMailer.payment_success(self).deliver_later if member.email.present?
+    LineNotificationService.new.send_payment_success(member, self)
   end
 end

@@ -1,4 +1,6 @@
 class Package < ApplicationRecord
+  has_many :transactions, dependent: :nullify
+
   # Validations
   validates :name, presence: true
   validates :credits, presence: true, numericality: { greater_than: 0 }
@@ -20,6 +22,11 @@ class Package < ApplicationRecord
   def credits_per_baht
     return 0 if price.zero?
     (credits.to_f / price).round(2)
+  end
+
+  def price_per_credit
+    return 0 if credits.zero?
+    (price / credits).round(2)
   end
 
   def bonus_percentage

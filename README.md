@@ -66,7 +66,7 @@
 - **Rails**: 8.0.2.1
 - **Database**: SQLite3 (Development), PostgreSQL recommended (Production)
 - **Authentication**: OmniAuth (LINE OpenID Connect)
-- **LINE SDK**: line-bot-api 1.30.0
+- **LINE SDK**: line-bot-api 2.x (Messaging API v2 client)
 
 ### Frontend
 

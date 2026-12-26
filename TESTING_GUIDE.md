@@ -3,18 +3,14 @@
 ## ✅ ผลการทดสอบอัตโนมัติ
 
 ```bash
-# รันสคริปต์ทดสอบ
-ruby test/payment_system_test.rb
+# รันเทสต์ทั้งหมด
+bin/rails test
+
+# เฉพาะเส้นทางเติมเงินแล้วดูดวง
+bin/rails test test/payment_system_test.rb
 ```
 
-**ผลลัพธ์:**
-- ✅ แพ็คเกจ: 5 แพ็คเกจ
-- ✅ การสร้างรายการชำระเงิน: สำเร็จ
-- ✅ QR Code Generation: สำเร็จ
-- ✅ การตรวจสอบสถานะ: ทำงาน
-- ✅ การเติมเครดิต: อัตโนมัติ
-- ✅ การหักเครดิต: ทำงานถูกต้อง
-- ✅ ระบบหมดอายุ: ทำงาน
+เทสต์ไม่เรียก LINE จริง (ใช้ `test/support/fake_line_http.rb` แทน)
 
 ---
 
@@ -80,7 +76,7 @@ member = Member.find_by(uid: 'test_user_123')
 3. ✅ คลิกปุ่ม "ตรวจสอบสถานะ" → แสดง loading
 
 **Mock Payment (Development):**
-1. รอ **30 วินาที** (ระบบจะ auto-mark เป็น paid)
+1. รอ **2 นาที** (หลังจากนั้นการตรวจแต่ละครั้งสุ่มสำเร็จ 80%)
 2. หน้าจอจะ auto-refresh → แสดงข้อความ "ชำระเงินสำเร็จ"
 
 ### ขั้นตอนที่ 5: ทดสอบการเติมเครดิต
@@ -109,11 +105,11 @@ member = Member.find_by(uid: 'test_user_123')
 1. ✅ ดูดวงรายวัน → หัก 1 เครดิต
 2. ✅ ดูดวงรายสัปดาห์ → หัก 2 เครดิต
 3. ✅ ดูดวงรายเดือน → หัก 3 เครดิต
-4. ✅ ถ้าเครดิตไม่พอ → redirect ไป `/payments/new`
+4. ✅ ถ้าเครดิตไม่พอ → redirect ไป `/payments`
 
 ### ขั้นตอนที่ 7: ทดสอบประวัติการทำรายการ
 
-📍 URL: http://localhost:3000/payments
+📍 URL: http://localhost:3000/payments/history
 
 **ควรเห็น:**
 - 📊 เครดิตคงเหลือ
@@ -143,7 +139,7 @@ member.update!(credits: 0)
 
 ทดสอบ:
 1. ไปที่ `/fortune_readings/daily`
-2. ✅ ควร redirect ไป `/payments/new`
+2. ✅ ควร redirect ไป `/payments`
 3. ✅ แสดงข้อความ "เครดิตไม่เพียงพอ"
 
 ### Test Case 2: รายการหมดอายุ
@@ -164,10 +160,10 @@ transaction.update!(expires_at: 1.minute.ago)
 ```bash
 # Rails Console
 transaction = Transaction.pending.first
-transaction.mark_as_paid!
+transaction.confirm_payment!
 
 # ตรวจสอบ
-transaction.status  # => "paid"
+transaction.status  # => "confirmed"
 transaction.member.credits  # ควรเพิ่มขึ้น
 ```
 
@@ -190,7 +186,7 @@ puts transaction.promptpay_qr_data
 bin/rails console
 
 # ดูแพ็คเกจทั้งหมด
-Package.active.ordered.each do |p|
+Package.active.by_position.each do |p|
   puts "#{p.name}: #{p.credits} credits @ ฿#{p.price}"
 end
 
@@ -203,7 +199,7 @@ end
 puts "Total Transactions: #{Transaction.count}"
 puts "Paid: #{Transaction.paid.count}"
 puts "Pending: #{Transaction.pending.count}"
-puts "Expired: #{Transaction.expired.count}"
+puts "Expired: #{Transaction.expired_pending.count}"
 
 # ดู Member Credits
 Member.all.each do |m|
@@ -233,7 +229,7 @@ puts transaction.promptpay_qr_data.present?  # ควรเป็น true
 ```bash
 # Rails Console
 transaction = Transaction.find(id)
-transaction.mark_as_paid!
+transaction.confirm_payment!
 transaction.member.reload.credits  # ตรวจสอบ
 ```
 
@@ -255,7 +251,7 @@ transaction.member.reload.credits  # ตรวจสอบ
 - [ ] QR Code แสดงผล
 - [ ] Countdown timer ทำงาน
 - [ ] Auto-check status ทำงาน
-- [ ] Mock payment หลัง 30 วินาที
+- [ ] Mock payment หลัง 2 นาที
 - [ ] เครดิตเพิ่มอัตโนมัติ
 - [ ] การดูดวงหักเครดิต
 - [ ] ประวัติรายการแสดงผล

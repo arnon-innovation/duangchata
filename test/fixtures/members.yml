@@ -1,11 +1,28 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+# Signed up on the website, profile complete.
+web:
+  name: สมชาย ใจดี
+  email: somchai@example.com
+  password_digest: <%= BCrypt::Password.create("password", cost: BCrypt::Engine::MIN_COST) %>
+  birth_date: 1990-01-15
+  birth_time: "08:30"
+  birth_place: กรุงเทพมหานคร
+  phone_number: "0812345678"
+  credits: 10
 
-one:
-  name: MyString
-  email: MyString
-  password_digest: MyString
+# Signed in with LINE: no email, no password.
+line:
+  name: มะลิ
+  provider: line
+  uid: U-line-member
+  birth_date: 1985-06-20
+  birth_time: "21:15"
+  birth_place: เชียงใหม่
+  phone_number: "0898765432"
+  credits: 10
 
-two:
-  name: MyString
-  email: MyString
-  password_digest: MyString
+# Has not filled in the profile yet.
+incomplete:
+  name: ผู้ใช้ใหม่
+  provider: line
+  uid: U-incomplete
+  credits: 10

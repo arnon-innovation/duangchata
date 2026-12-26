@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_01_114717) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_060000) do
   create_table "coupons", force: :cascade do |t|
     t.string "code", null: false
     t.string "discount_type", null: false
@@ -84,12 +84,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_01_114717) do
     t.datetime "expires_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "package_id"
     t.index ["member_id", "status"], name: "index_transactions_on_member_id_and_status"
     t.index ["member_id"], name: "index_transactions_on_member_id"
+    t.index ["package_id"], name: "index_transactions_on_package_id"
     t.index ["reference_number"], name: "index_transactions_on_reference_number", unique: true
     t.index ["status"], name: "index_transactions_on_status"
   end
 
   add_foreign_key "fortune_readings", "members"
   add_foreign_key "transactions", "members"
+  add_foreign_key "transactions", "packages"
 end
