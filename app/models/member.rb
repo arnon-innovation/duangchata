@@ -1,4 +1,7 @@
 class Member < ApplicationRecord
+  # A clock time, not a moment: it must read back as entered in any time zone.
+  self.skip_time_zone_conversion_for_attributes = [ :birth_time ]
+
   # Password-based login
   has_secure_password validations: false
 
@@ -45,9 +48,12 @@ class Member < ApplicationRecord
   end
 
   def deduct_credits!(amount)
-    return false unless has_credits?(amount)
-    decrement!(:credits, amount)
-    true
+    with_lock do
+      next false unless has_credits?(amount)
+
+      decrement!(:credits, amount)
+      true
+    end
   end
 
   def credit_balance_low?

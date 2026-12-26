@@ -56,6 +56,15 @@ class LineWebhookControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "asking for the same reading again is free, even with no credits left" do
+    deliver message_event("ดูดวงเดือน")
+    members(:line).update!(credits: 0)
+    deliver message_event("ดูดวงเดือน")
+
+    assert_equal [ "ผลการดูดวงรายเดือน" ] * 2, @line.messages.map { |message| message["altText"] }
+    assert_equal 0, members(:line).reload.credits
+  end
+
   test "does not give a reading without enough credits" do
     members(:line).update!(credits: 2)
 
