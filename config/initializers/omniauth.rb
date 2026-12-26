@@ -12,7 +12,8 @@ else
       response_type: :code,
       issuer: "https://access.line.me",
       discovery: false,
-      client_signing_alg: "RS256",
+      # LINE signs web login ID tokens with the channel secret.
+      client_signing_alg: "HS256",
       client_options: {
         identifier: line_client_id,
         secret: line_client_secret,
