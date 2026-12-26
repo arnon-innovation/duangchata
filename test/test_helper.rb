@@ -1,4 +1,7 @@
 ENV["RAILS_ENV"] ||= "test"
+# LINE Login is only set up when these exist. Fixed values keep real ones out of the tests.
+ENV["LINE_CHANNEL_ID"] = "1234567890"
+ENV["LINE_CHANNEL_SECRET"] = "0123456789abcdef0123456789abcdef"
 require_relative "../config/environment"
 require "rails/test_help"
 require_relative "support/fake_line_http"
