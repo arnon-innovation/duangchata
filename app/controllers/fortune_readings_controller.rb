@@ -14,60 +14,34 @@ class FortuneReadingsController < ApplicationController
   end
 
   def daily
-    if current_member.deduct_credits!(1)
-      calculator = FortuneCalculator.new(current_member)
-      @fortune_reading = calculator.daily_fortune(Date.current)
-
-      if @fortune_reading
-        @result = JSON.parse(@fortune_reading.result)
-        flash.now[:notice] = "ใช้ 1 เครดิต เหลือ #{current_member.credits} เครดิต"
-        render :show
-      else
-        current_member.increment!(:credits, 1) # Refund credit
-        redirect_to edit_profile_path, alert: "กรุณากรอกข้อมูลโปรไฟล์ให้ครบถ้วนก่อนดูดวง"
-      end
-    else
-      redirect_to payments_path, alert: "เครดิตไม่เพียงพอ กรุณาเติมเครดิตก่อนดูดวง"
-    end
+    open_reading("daily")
   end
 
   def weekly
-    if current_member.deduct_credits!(2)
-      calculator = FortuneCalculator.new(current_member)
-      @fortune_reading = calculator.weekly_fortune(Date.current)
-
-      if @fortune_reading
-        @result = JSON.parse(@fortune_reading.result)
-        flash.now[:notice] = "ใช้ 2 เครดิต เหลือ #{current_member.credits} เครดิต"
-        render :show
-      else
-        current_member.increment!(:credits, 2) # Refund credits
-        redirect_to edit_profile_path, alert: "กรุณากรอกข้อมูลโปรไฟล์ให้ครบถ้วนก่อนดูดวง"
-      end
-    else
-      redirect_to payments_path, alert: "เครดิตไม่เพียงพอ กรุณาเติมเครดิตก่อนดูดวง (ต้องการ 2 เครดิต)"
-    end
+    open_reading("weekly")
   end
 
   def monthly
-    if current_member.deduct_credits!(3)
-      calculator = FortuneCalculator.new(current_member)
-      @fortune_reading = calculator.monthly_fortune(Date.current)
-
-      if @fortune_reading
-        @result = JSON.parse(@fortune_reading.result)
-        flash.now[:notice] = "ใช้ 3 เครดิต เหลือ #{current_member.credits} เครดิต"
-        render :show
-      else
-        current_member.increment!(:credits, 3) # Refund credits
-        redirect_to edit_profile_path, alert: "กรุณากรอกข้อมูลโปรไฟล์ให้ครบถ้วนก่อนดูดวง"
-      end
-    else
-      redirect_to payments_path, alert: "เครดิตไม่เพียงพอ กรุณาเติมเครดิตก่อนดูดวง (ต้องการ 3 เครดิต)"
-    end
+    open_reading("monthly")
   end
 
   private
+
+  def open_reading(type)
+    @fortune_reading, charged = FortuneCalculator.new(current_member).open(type)
+
+    if @fortune_reading.nil?
+      return redirect_to payments_path, alert: "เครดิตไม่เพียงพอ กรุณาเติมเครดิตก่อนดูดวง (ต้องการ #{FortuneCalculator::COSTS[type]} เครดิต)"
+    end
+
+    @result = JSON.parse(@fortune_reading.result)
+    flash.now[:notice] = if charged.zero?
+      "ดวงนี้เปิดไว้แล้ว ไม่หักเครดิตเพิ่ม"
+    else
+      "ใช้ #{charged} เครดิต เหลือ #{current_member.credits} เครดิต"
+    end
+    render :show
+  end
 
   def check_profile_complete
     unless current_member.completed_profile?

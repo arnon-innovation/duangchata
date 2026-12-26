@@ -18,6 +18,17 @@ class ProfilesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "ขอนแก่น", members(:web).reload.birth_place
   end
 
+  test "birth time stays as entered" do
+    sign_in members(:web)
+    get profile_path
+    assert_select "div", text: /08:30/ # saved before the app used Thai time
+
+    patch profile_path, params: { member: { birth_time: "23:45" } }
+    get edit_profile_path
+    assert_select "input[name='member[birth_time]'][value^='23:45']"
+    assert_match(/23:45:00/, Member.connection.select_value("SELECT birth_time FROM members WHERE id = #{members(:web).id}"))
+  end
+
   test "rejects an invalid phone number and never accepts credits" do
     sign_in members(:web)
 
