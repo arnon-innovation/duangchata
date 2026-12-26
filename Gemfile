@@ -28,6 +28,9 @@ gem "omniauth_openid_connect", "~> 0.6"
 # LINE Messaging API for chatbot
 gem "line-bot-api", "~> 2.11"
 
+# Fortune readings and PromptPay payloads, shared with other systems
+gem "ounrak_fate-core", path: "gems/ounrak_fate-core"
+
 # QR Code generation for PromptPay
 gem "rqrcode", "~> 2.0"
 
