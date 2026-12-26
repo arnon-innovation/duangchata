@@ -50,11 +50,11 @@ class LineWebhookController < ApplicationController
     # ประมวลผลคำสั่ง
     case text.downcase
     when /ดูดวง.*วัน|fortune.*day|daily/i
-      handle_daily_fortune(event, member)
+      handle_fortune(event, member, "daily")
     when /ดูดวง.*สัปดาห์|fortune.*week|weekly/i
-      handle_weekly_fortune(event, member)
+      handle_fortune(event, member, "weekly")
     when /ดูดวง.*เดือน|fortune.*month|monthly/i
-      handle_monthly_fortune(event, member)
+      handle_fortune(event, member, "monthly")
     when /ประวัติ|history/i
       handle_history(event, member)
     when /โปรไฟล์|profile/i
@@ -90,73 +90,17 @@ class LineWebhookController < ApplicationController
     Rails.logger.info("User unfollowed: #{event.source&.user_id}")
   end
 
-  def handle_daily_fortune(event, member)
-    unless member.has_credits?(1)
-      reply_message(event, insufficient_credits_message(1, member.credits))
-      return
+  def handle_fortune(event, member, type)
+    reading, = FortuneCalculator.new(member).open(type)
+    return reply_message(event, insufficient_credits_message(FortuneCalculator::COSTS[type], member.credits)) if reading.nil?
+
+    result = JSON.parse(reading.result)
+    message = case type
+    when "daily" then daily_fortune_message(result, member)
+    when "weekly" then weekly_fortune_message(result, member)
+    when "monthly" then monthly_fortune_message(result, member)
     end
-
-    if member.deduct_credits!(1)
-      calculator = FortuneCalculator.new(member)
-      fortune = calculator.daily_fortune(Date.current)
-
-      if fortune
-        result = JSON.parse(fortune.result)
-        message = daily_fortune_message(result, member)
-        reply_message(event, message)
-      else
-        member.increment!(:credits, 1) # Refund credit
-        reply_message(event, error_message)
-      end
-    else
-      reply_message(event, insufficient_credits_message(1, member.credits))
-    end
-  end
-
-  def handle_weekly_fortune(event, member)
-    unless member.has_credits?(2)
-      reply_message(event, insufficient_credits_message(2, member.credits))
-      return
-    end
-
-    if member.deduct_credits!(2)
-      calculator = FortuneCalculator.new(member)
-      fortune = calculator.weekly_fortune(Date.current)
-
-      if fortune
-        result = JSON.parse(fortune.result)
-        message = weekly_fortune_message(result, member)
-        reply_message(event, message)
-      else
-        member.increment!(:credits, 2) # Refund credits
-        reply_message(event, error_message)
-      end
-    else
-      reply_message(event, insufficient_credits_message(2, member.credits))
-    end
-  end
-
-  def handle_monthly_fortune(event, member)
-    unless member.has_credits?(3)
-      reply_message(event, insufficient_credits_message(3, member.credits))
-      return
-    end
-
-    if member.deduct_credits!(3)
-      calculator = FortuneCalculator.new(member)
-      fortune = calculator.monthly_fortune(Date.current)
-
-      if fortune
-        result = JSON.parse(fortune.result)
-        message = monthly_fortune_message(result, member)
-        reply_message(event, message)
-      else
-        member.increment!(:credits, 3) # Refund credits
-        reply_message(event, error_message)
-      end
-    else
-      reply_message(event, insufficient_credits_message(3, member.credits))
-    end
+    reply_message(event, message)
   end
 
   def handle_history(event, member)
@@ -274,13 +218,6 @@ class LineWebhookController < ApplicationController
     {
       type: "text",
       text: "👋 ยินดีต้อนรับกลับมา คุณ#{member.name}!\n\nพร้อมดูดวงแล้วหรือยังคะ?\nพิมพ์ 'ดูดวงวันนี้' เพื่อเริ่มเลย ✨"
-    }
-  end
-
-  def error_message
-    {
-      type: "text",
-      text: "❌ เกิดข้อผิดพลาด\nกรุณาลองใหม่อีกครั้งค่ะ"
     }
   end
 

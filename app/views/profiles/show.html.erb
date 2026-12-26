@@ -55,20 +55,24 @@
     <% if @member.completed_profile? %>
       <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 8px; margin-top: 24px; color: white;">
         <h3 style="margin-top: 0; color: white;">🔮 ดูดวง</h3>
+        <%# Opening a reading costs credits, so Turbo must not load these links on hover. %>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 16px;">
           <%= link_to daily_fortune_readings_path,
+                data: { turbo_prefetch: false },
                 style: "display: block; padding: 12px; background: rgba(255,255,255,0.2); text-align: center; border-radius: 6px; color: white; text-decoration: none; backdrop-filter: blur(10px);" do %>
             <div style="font-size: 24px;">📅</div>
             <div style="font-size: 14px; margin-top: 4px;">รายวัน</div>
           <% end %>
 
           <%= link_to weekly_fortune_readings_path,
+                data: { turbo_prefetch: false },
                 style: "display: block; padding: 12px; background: rgba(255,255,255,0.2); text-align: center; border-radius: 6px; color: white; text-decoration: none; backdrop-filter: blur(10px);" do %>
             <div style="font-size: 24px;">📆</div>
             <div style="font-size: 14px; margin-top: 4px;">รายสัปดาห์</div>
           <% end %>
 
           <%= link_to monthly_fortune_readings_path,
+                data: { turbo_prefetch: false },
                 style: "display: block; padding: 12px; background: rgba(255,255,255,0.2); text-align: center; border-radius: 6px; color: white; text-decoration: none; backdrop-filter: blur(10px);" do %>
             <div style="font-size: 24px;">📋</div>
             <div style="font-size: 14px; margin-top: 4px;">รายเดือน</div>
