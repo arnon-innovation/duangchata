@@ -1,0 +1,49 @@
+<% content_for :title, "ประวัติการเติมเครดิต - Ounrak Fate" %>
+
+<div class="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 py-8">
+  <div class="max-w-4xl mx-auto px-4">
+    <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">📜 ประวัติการเติมเครดิต</h1>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6 mb-8">
+      <% if @transactions.any? %>
+        <table class="w-full text-sm">
+          <thead>
+            <tr>
+              <th>วันที่</th>
+              <th>เลขที่อ้างอิง</th>
+              <th>จำนวนเงิน</th>
+              <th>เครดิต</th>
+              <th>สถานะ</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @transactions.each do |transaction| %>
+              <% label, color = payment_status_badge(transaction) %>
+              <tr>
+                <td><%= transaction.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+                <td class="font-mono"><%= transaction.reference_number %></td>
+                <td><%= transaction.formatted_amount %></td>
+                <td><%= transaction.credits %></td>
+                <td class="font-semibold text-<%= color %>-600"><%= label %></td>
+                <td>
+                  <% if transaction.pending? && !transaction.expired? %>
+                    <%= link_to "ชำระเงิน", payment_path(transaction), class: "text-purple-600 hover:text-purple-800" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+
+        <%= paginate @transactions %>
+      <% else %>
+        <p class="text-center text-gray-600">ยังไม่มีรายการเติมเครดิต</p>
+      <% end %>
+    </div>
+
+    <div class="text-center">
+      <%= link_to "กลับหน้าเติมเครดิต", payments_path, class: "text-purple-600 hover:text-purple-800 font-semibold" %>
+    </div>
+  </div>
+</div>

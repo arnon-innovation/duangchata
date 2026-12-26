@@ -20,9 +20,9 @@
           <!-- Package Header -->
           <div class="bg-gradient-to-r from-purple-600 to-pink-600 p-6 text-white text-center">
             <h3 class="text-2xl font-bold mb-2"><%= package.name %></h3>
-            <% if package.discount_percentage > 0 %>
+            <% if package.bonus_percentage > 0 %>
               <span class="inline-block bg-yellow-400 text-purple-900 px-3 py-1 rounded-full text-sm font-semibold">
-                ประหยัด <%= package.discount_percentage %>%
+                โบนัส <%= package.bonus_percentage %>%
               </span>
             <% end %>
           </div>
@@ -90,7 +90,7 @@
 
     <!-- Transaction History Link -->
     <div class="text-center mt-8">
-      <%= link_to "ดูประวัติการทำรายการ →", payments_path,
+      <%= link_to "ดูประวัติการทำรายการ →", history_payments_path,
           class: "text-purple-600 hover:text-purple-800 font-semibold" %>
     </div>
   </div>

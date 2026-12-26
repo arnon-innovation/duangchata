@@ -118,9 +118,9 @@
       <div class="package-card">
         <div class="package-name">
           <%= package.name %>
-          <% if package.discount_percentage > 0 %>
+          <% if package.bonus_percentage > 0 %>
             <span style="background: #28a745; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.7em;">
-              -<%= package.discount_percentage.to_i %>%
+              โบนัส <%= package.bonus_percentage %>%
             </span>
           <% end %>
         </div>
@@ -140,7 +140,7 @@
 
     <p style="margin-top: 30px; font-size: 0.95em; color: #666;">
       💡 <strong>ราคาต่อเครดิต:</strong><br>
-      ยิ่งซื้อมาก ยิ่งถูก! แพ็คเกจใหญ่ได้ส่วนลดมากถึง 40%
+      ยิ่งซื้อมาก ยิ่งคุ้ม! แพ็คเกจใหญ่ได้โบนัสเครดิตมากกว่า
     </p>
   </div>
 
