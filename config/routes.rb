@@ -47,4 +47,5 @@ Rails.application.routes.draw do
   # OmniAuth LINE callback (request phase is provided by middleware at /auth/line)
   post "/auth/line", to: "sessions#line_unavailable"
   match "/auth/:provider/callback", to: "sessions#omniauth", via: [ :get, :post ]
+  get "/auth/failure", to: "sessions#omniauth_failure"
 end

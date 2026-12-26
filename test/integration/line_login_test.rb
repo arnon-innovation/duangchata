@@ -37,13 +37,40 @@ class LineLoginTest < ActionDispatch::IntegrationTest
     assert_rejected { |claims| sign(claims.merge(exp: 1.minute.ago.to_i)) }
   end
 
+  test "cancelling at LINE returns to the login page and says so" do
+    sent = start_login
+    get "/auth/line/callback", params: { error: "ACCESS_DENIED", error_description: "The resource owner denied the request.", state: sent.fetch("state") }
+
+    follow_redirect!
+    assert_redirected_to login_path
+    follow_redirect!
+    assert_response :success
+    assert_select "body", /ยกเลิกการเข้าสู่ระบบด้วย LINE แล้ว/
+  end
+
+  test "the failure page does not repeat text from its address" do
+    get "/auth/failure", params: { message: "call 0812345678", strategy: "line" }
+
+    assert_redirected_to login_path
+    assert_equal "เข้าสู่ระบบด้วย LINE ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", flash[:alert]
+  end
+
+  test "the failure page works without a reason" do
+    get "/auth/failure"
+
+    assert_redirected_to login_path
+  end
+
   private
 
-  def log_in_with
+  def start_login
     post "/auth/line"
     assert_response :redirect
-    sent = Rack::Utils.parse_query(URI(response.location).query)
+    Rack::Utils.parse_query(URI(response.location).query)
+  end
 
+  def log_in_with
+    sent = start_login
     FakeLineLogin.id_token = yield(
       iss: "https://access.line.me", sub: "U-new-member", aud: ENV.fetch("LINE_CHANNEL_ID"),
       iat: Time.now.to_i, exp: 1.hour.from_now.to_i, nonce: sent.fetch("nonce")
@@ -57,7 +84,9 @@ class LineLoginTest < ActionDispatch::IntegrationTest
 
   def assert_rejected(&token)
     assert_no_difference("Member.count") { log_in_with(&token) }
-    assert_match %r{/auth/failure}, response.location
+    follow_redirect!
+    assert_redirected_to login_path
+    assert_equal "เข้าสู่ระบบด้วย LINE ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง", flash[:alert]
     get profile_path
     assert_redirected_to new_session_path
   end
