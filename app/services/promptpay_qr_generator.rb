@@ -18,14 +18,12 @@ class PromptpayQrGenerator
   end
 
   def generate_qr_data
-    qr_data = {
+    {
       payload: payload,
       amount: @amount,
       reference: @reference_number,
       promptpay_id: self.class.promptpay_id
     }
-
-    qr_data
   end
 
   def generate_qr_code_base64

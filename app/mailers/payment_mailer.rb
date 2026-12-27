@@ -1,6 +1,4 @@
 class PaymentMailer < ApplicationMailer
-  default from: "noreply@ounrakfate.com"
-
   # ส่งอีเมลเมื่อชำระเงินสำเร็จ
   def payment_success(transaction)
     @transaction = transaction
@@ -11,18 +9,6 @@ class PaymentMailer < ApplicationMailer
     mail(
       to: @member.email,
       subject: "✅ ชำระเงินสำเร็จ - ได้รับ #{@credits_added} เครดิต"
-    )
-  end
-
-  # แจ้งเตือนเมื่อเครดิตใกล้หมด
-  def credit_low(member)
-    @member = member
-    @credits = member.credits
-    @packages = Package.active.order(:position).limit(3)
-
-    mail(
-      to: @member.email,
-      subject: "⚠️ เครดิตใกล้หมด - เหลือเพียง #{@credits} เครดิต"
     )
   end
 end

@@ -37,7 +37,7 @@ class PaymentsControllerTest < ActionDispatch::IntegrationTest
     transaction = @member.transactions.recent.first
     assert_redirected_to payment_path(transaction)
     assert_equal [ packages(:popular), 500, 600, "pending" ], [ transaction.package, transaction.amount, transaction.credits, transaction.status ]
-    assert_equal transaction.reference_number, transaction.qr_code_data["reference"]
+    assert_equal transaction.reference_number, JSON.parse(transaction.promptpay_qr_data)["reference"]
   end
 
   test "a retired or unknown package cannot be bought" do

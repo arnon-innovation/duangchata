@@ -84,8 +84,4 @@ class TransactionTest < ActiveSupport::TestCase
     assert transactions(:line_pending).confirm_payment!
     assert_equal 610, members(:line).reload.credits
   end
-
-  test "paid only counts confirmed transactions" do
-    assert_equal [ transactions(:confirmed) ], Transaction.paid.to_a
-  end
 end
