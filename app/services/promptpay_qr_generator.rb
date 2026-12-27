@@ -9,7 +9,7 @@ class PromptpayQrGenerator
   end
 
   def self.configured?
-    OunrakFate::PromptPay.valid_account?(promptpay_id)
+    Duangchata::PromptPay.valid_account?(promptpay_id)
   end
 
   def initialize(amount, reference_number)
@@ -49,7 +49,7 @@ class PromptpayQrGenerator
   private
 
   def payload
-    OunrakFate::PromptPay.payload(
+    Duangchata::PromptPay.payload(
       account: self.class.promptpay_id,
       amount: @amount,
       reference: @reference_number,

@@ -29,7 +29,7 @@ gem "omniauth_openid_connect", "~> 0.8"
 gem "line-bot-api", "~> 2.11"
 
 # Fortune readings and PromptPay payloads, shared with other systems
-gem "ounrak_fate-core", path: "gems/ounrak_fate-core"
+gem "duangchata", path: "gems/duangchata"
 
 # QR Code generation for PromptPay
 gem "rqrcode", "~> 2.0"

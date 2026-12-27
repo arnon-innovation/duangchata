@@ -19,7 +19,7 @@ bin/rails test test/payment_system_test.rb
 ### ขั้นตอนที่ 1: เริ่ม Server
 
 ```bash
-cd /Users/arnonhongklay/Repositories/ounrak-fate
+cd duangchata
 bin/rails server
 ```
 

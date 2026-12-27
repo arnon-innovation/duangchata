@@ -56,14 +56,14 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
-  test_core_gem:
+  test_gem:
     runs-on: ubuntu-latest
     strategy:
       matrix:
         ruby: [ "3.3", "3.4" ]
     defaults:
       run:
-        working-directory: gems/ounrak_fate-core
+        working-directory: gems/duangchata
 
     steps:
       - name: Checkout code
@@ -74,7 +74,7 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-          working-directory: gems/ounrak_fate-core
+          working-directory: gems/duangchata
 
       - name: Run tests without Rails
         run: bundle exec rake test
