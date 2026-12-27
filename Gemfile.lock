@@ -1,7 +1,7 @@
 PATH
-  remote: gems/ounrak_fate-core
+  remote: gems/duangchata
   specs:
-    ounrak_fate-core (0.1.0)
+    duangchata (0.1.0)
 
 GEM
   remote: https://rubygems.org/
@@ -481,6 +481,7 @@ DEPENDENCIES
   brakeman
   capybara
   debug
+  duangchata!
   importmap-rails
   jbuilder
   kamal
@@ -489,7 +490,6 @@ DEPENDENCIES
   omniauth (~> 2.4)
   omniauth-rails_csrf_protection (~> 2.0)
   omniauth_openid_connect (~> 0.8)
-  ounrak_fate-core!
   propshaft
   puma (>= 5.0)
   rails (~> 8.1.4)

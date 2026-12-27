@@ -1,5 +1,5 @@
 # Opens a member's reading, charging credits the first time in each day, week or month.
-# The readings themselves come from the ounrak_fate-core gem.
+# The readings themselves come from the duangchata gem.
 class FortuneCalculator
   COSTS = { "daily" => 1, "weekly" => 2, "monthly" => 3 }.freeze
 
@@ -19,7 +19,7 @@ class FortuneCalculator
       next [ saved, 0 ] if saved
       next unless @member.deduct_credits!(cost)
 
-      result = OunrakFate.public_send(type, birth_date: @member.birth_date, on: date)
+      result = Duangchata.public_send(type, birth_date: @member.birth_date, on: date)
       [ @member.fortune_readings.create!(**key, result: result.to_json), cost ]
     end
   end

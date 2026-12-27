@@ -16,7 +16,7 @@ class FortuneCalculatorTest < ActiveSupport::TestCase
       end
 
       assert_equal [ cost, type, reading_date ], [ charged, reading.reading_type, reading.reading_date ]
-      assert_equal OunrakFate.public_send(type, birth_date: @member.birth_date, on: DATE).as_json, JSON.parse(reading.result)
+      assert_equal Duangchata.public_send(type, birth_date: @member.birth_date, on: DATE).as_json, JSON.parse(reading.result)
     end
   end
 
