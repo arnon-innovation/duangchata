@@ -31,13 +31,10 @@ class Transaction < ApplicationRecord
 
   # Scopes
   scope :recent, -> { order(created_at: :desc) }
-  scope :paid, -> { confirmed }
-  scope :for_member, ->(member) { where(member: member) }
-  scope :expired_pending, -> { where(status: "pending").where("expires_at < ?", Time.current) }
 
   # Methods
   def formatted_amount
-    "฿#{amount.to_i.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\\1,').reverse}"
+    "฿#{ActiveSupport::NumberHelper.number_to_delimited(amount.to_i)}"
   end
 
   # Nothing writes the "expired" status when time runs out, so a stale pending row counts as expired too.
@@ -66,13 +63,6 @@ class Transaction < ApplicationRecord
   def time_remaining
     return 0 if !pending? || expired?
     (expires_at - Time.current).to_i
-  end
-
-  def qr_code_data
-    return nil unless promptpay_qr_data.present?
-    JSON.parse(promptpay_qr_data)
-  rescue JSON::ParserError
-    nil
   end
 
   private

@@ -51,7 +51,7 @@ class LineRichMenu
           # แถวล่าง
           area(0, 843, 833, message("ประวัติ")),
           area(833, 843, 834, message("โปรไฟล์")),
-          area(1667, 843, 833, { type: "uri", uri: ENV["APP_URL"] || "http://localhost:3000" })
+          area(1667, 843, 833, { type: "uri", uri: LineMessages.site_url })
         ]
       }
     end

@@ -16,12 +16,7 @@ class Package < ApplicationRecord
 
   # Methods
   def formatted_price
-    "฿#{price.to_i.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\\1,').reverse}"
-  end
-
-  def credits_per_baht
-    return 0 if price.zero?
-    (credits.to_f / price).round(2)
+    "฿#{ActiveSupport::NumberHelper.number_to_delimited(price.to_i)}"
   end
 
   def price_per_credit

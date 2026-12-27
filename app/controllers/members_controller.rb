@@ -1,6 +1,4 @@
 class MembersController < ApplicationController
-  before_action :require_member_login, only: [ :show ]
-
   def new
     @member = Member.new
   end
@@ -13,10 +11,6 @@ class MembersController < ApplicationController
     else
       render :new, status: :unprocessable_entity
     end
-  end
-
-  def show
-    @member = current_member
   end
 
   private

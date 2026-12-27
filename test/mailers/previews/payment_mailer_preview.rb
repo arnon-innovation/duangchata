@@ -4,9 +4,4 @@ class PaymentMailerPreview < ActionMailer::Preview
   def payment_success
     PaymentMailer.payment_success(Transaction.last)
   end
-
-  # Preview this email at http://localhost:3000/rails/mailers/payment_mailer/credit_low
-  def credit_low
-    PaymentMailer.credit_low(Member.last)
-  end
 end

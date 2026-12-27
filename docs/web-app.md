@@ -55,7 +55,7 @@ bin/rails server
 
 ## LINE Bot
 
-ตั้ง Webhook URL ใน LINE Developers Console เป็น `https://<โดเมนของคุณ>/line/webhook` ขั้นตอนทั้งหมดอยู่ใน [LINE_BOT_SETUP.md](../LINE_BOT_SETUP.md)
+ตั้ง Webhook URL ใน LINE Developers Console เป็น `https://<โดเมนของคุณ>/line/webhook` ขั้นตอนทั้งหมดอยู่ใน [ตั้งค่า LINE Bot](line-bot.md)
 
 | พิมพ์ | ได้อะไร |
 |---|---|
@@ -83,7 +83,8 @@ bin/rails line:test_connection
 | `app/services/promptpay_qr_generator.rb` | วาดรูป QR |
 | `app/services/payment_verification_service.rb` | ตรวจว่าเงินเข้าหรือยัง จุดที่ต้องต่อกับธนาคาร |
 | `app/services/line_messaging.rb` | จุดเดียวที่ติดต่อกับ LINE |
-| `app/controllers/line_webhook_controller.rb` | รับและตอบข้อความ LINE |
+| `app/services/line_messages.rb` | ข้อความทั้งหมดที่บอทส่ง |
+| `app/controllers/line_webhook_controller.rb` | รับข้อความ LINE แล้วเลือกคำตอบ |
 
 ใช้ Rails 8.1, Hotwire และ SQLite
 
@@ -97,7 +98,7 @@ bin/rails test
 
 ## ขึ้น production
 
-มี `Dockerfile` และไฟล์ตั้งต้นของ Kamal ให้ แต่ [config/deploy.yml](../config/deploy.yml) ยังเป็นค่าตัวอย่าง ต้องแก้เซิร์ฟเวอร์ โดเมน และ registry ก่อน รายการตรวจอยู่ใน [DEPLOYMENT.md](../DEPLOYMENT.md)
+มี `Dockerfile` และไฟล์ตั้งต้นของ Kamal ให้ แต่ [config/deploy.yml](../config/deploy.yml) ยังเป็นค่าตัวอย่าง ต้องแก้เซิร์ฟเวอร์ โดเมน และ registry ก่อน รายการตรวจอยู่ใน [ขึ้น production](deployment.md)
 
 ข้อมูลอยู่ในไฟล์ SQLite ใต้ `storage/` ต้องเก็บไว้ใน volume ถาวรและสำรองข้อมูลเอง
 
@@ -108,12 +109,13 @@ bin/rails test
 - **ใช้แค่วันเกิด:** ระบบขอเวลาเกิด สถานที่เกิด และเบอร์โทร แต่ยังไม่ได้ใช้ หน้าเว็บและ LINE จึงยังไม่แสดงผังดวงจาก gem
 - **ยังส่งอีเมลไม่ได้:** production ยังไม่ได้ตั้งค่า SMTP
 - **หน้าเติมเงินยังไม่มีสไตล์:** โค้ดใช้ class ของ Tailwind แต่ยังไม่ได้ติดตั้ง
-- **ใบเสร็จ PDF ยังใช้ไม่ได้**
+- **ยังไม่มีใบเสร็จและหน้าผู้ดูแล**
 
 ## เอกสารเพิ่มเติม
 
-- [ระบบชำระเงิน](../PAYMENT_SYSTEM.md) และ[วิธีทดสอบ](../TESTING_GUIDE.md)
-- [ตั้งค่า LINE Bot](../LINE_BOT_SETUP.md) และ[ทำรูป Rich Menu](../RICH_MENU_GUIDE.md)
+- [ระบบชำระเงินและวิธีทดสอบ](payments.md)
+- [ตั้งค่า LINE Bot และ Rich Menu](line-bot.md)
+- [ขึ้น production](deployment.md)
 - [เหตุผลที่แยก gem](adr/0001-core-gem.md)
 
 ## สิทธิ์การใช้งาน
