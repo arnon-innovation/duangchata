@@ -24,7 +24,7 @@ gem "omniauth-rails_csrf_protection", "~> 2.0"
 gem "omniauth_openid_connect", "~> 0.8"
 
 # LINE Messaging API for chatbot
-gem "line-bot-api", "~> 2.11"
+gem "line-bot-api", "~> 2.12"
 
 # Fortune readings and PromptPay payloads, shared with other systems
 gem "duangchata", path: "gems/duangchata"
