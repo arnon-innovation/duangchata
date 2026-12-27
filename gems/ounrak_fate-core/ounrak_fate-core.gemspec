@@ -4,7 +4,7 @@ Gem::Specification.new do |spec|
   spec.name = "ounrak_fate-core"
   spec.version = OunrakFate::Core::VERSION
   spec.authors = [ "Arnon Hongklay" ]
-  spec.summary = "Thai fortune readings and PromptPay QR payloads, without Rails"
+  spec.summary = "Fortune readings, Western, Thai and Chinese astrology, Human Design and PromptPay QR payloads, without Rails"
   spec.homepage = "https://github.com/arnon-innovation/fate"
   spec.required_ruby_version = ">= 3.3"
 

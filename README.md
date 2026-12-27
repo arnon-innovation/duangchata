@@ -80,7 +80,7 @@ bin/rails line:test_connection
 
 | ที่อยู่ | หน้าที่ |
 |---|---|
-| `gems/ounrak_fate-core` | สูตรดูดวงและข้อมูล QR PromptPay ไม่ต้องใช้ Rails |
+| `gems/ounrak_fate-core` | สูตรดูดวง ผูกดวงตะวันตก ไทย จีน Human Design และข้อมูล QR PromptPay ไม่ต้องใช้ Rails |
 | `app/services/fortune_calculator.rb` | หักเครดิตและบันทึกดวง |
 | `app/services/promptpay_qr_generator.rb` | วาดรูป QR |
 | `app/services/payment_verification_service.rb` | ตรวจว่าเงินเข้าหรือยัง จุดที่ต้องต่อกับธนาคาร |
