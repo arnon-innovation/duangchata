@@ -21,7 +21,7 @@ gem "bcrypt", "~> 3.1"
 # OmniAuth for LINE Login (OpenID Connect)
 gem "omniauth", "~> 2.4"
 gem "omniauth-rails_csrf_protection", "~> 2.0"
-gem "omniauth_openid_connect", "~> 0.8"
+gem "omniauth_openid_connect", "~> 0.9"
 
 # LINE Messaging API for chatbot
 gem "line-bot-api", "~> 2.11"

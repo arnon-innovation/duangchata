@@ -229,7 +229,7 @@ GEM
     omniauth-rails_csrf_protection (2.0.1)
       actionpack (>= 4.2)
       omniauth (~> 2.0)
-    omniauth_openid_connect (0.8.2)
+    omniauth_openid_connect (0.9.0)
       omniauth (>= 1.9, < 3)
       openid_connect (~> 2.2)
       ostruct (~> 0.6.3)
@@ -264,7 +264,7 @@ GEM
       actionpack (>= 7.0.0)
       activesupport (>= 7.0.0)
       rack
-    public_suffix (6.0.2)
+    public_suffix (7.1.0)
     puma (8.2.1)
       nio4r (~> 2.0)
     raabro (1.5.0)
@@ -463,7 +463,7 @@ DEPENDENCIES
   line-bot-api (~> 2.11)
   omniauth (~> 2.4)
   omniauth-rails_csrf_protection (~> 2.0)
-  omniauth_openid_connect (~> 0.8)
+  omniauth_openid_connect (~> 0.9)
   propshaft
   puma (>= 5.0)
   rails (~> 8.1.4)
